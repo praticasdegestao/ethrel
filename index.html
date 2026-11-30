@@ -1,0 +1,1778 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ethrel no Cravo · Painel gerencial da colheita química</title>
+<meta name="description" content="Painel gerencial para estimar a perda de Ethrel (etefom) para o solo, comparar doses, pH, seringas e bicos, registrar aplicações e acompanhar os ensaios no cravo-da-índia do Baixo Sul da Bahia.">
+<style>
+/* Ethrel no Cravo · Painel gerencial — estilos */
+:root{
+  --ink:#17282b; --ink2:#4a5d60; --paper:#f3f6f4; --card:#fff; --line:#d5e0dc;
+  --brand:#0f3d3a; --brand2:#13695f; --amber:#ffd27a;
+  /* séries dos gráficos (paleta validada, 3 primeiras para todos os pares) */
+  --s-copa:#257de0; --s-solo:#f47230; --s-deriva:#00b894;
+  /* cores dos módulos */
+  --c-geral:#13695f; --c-solo:#d2601e; --c-dose:#c2185b; --c-ph:#6a4ce2;
+  --c-ser:#c62828; --c-bico:#00897b; --c-cad:#1f6fd1; --c-ens:#2e7d32; --c-ref:#5d4037; --c-dados:#8e24aa;
+  --good:#1b7f3b; --warn:#b36b00; --bad:#b3261e;
+  --r:14px; --sh:0 6px 18px #0f3d3a12;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:15.5px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3,h4,p{margin:0}
+h1,h2{font-family:Georgia,"Times New Roman",serif;letter-spacing:-.02em}
+a{color:#1d5f8a}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #b26a1c;outline-offset:2px}
+[hidden]{display:none!important}
+
+/* ---------- topo ---------- */
+.top{background:linear-gradient(115deg,#0d2f37 0%,#0f4f48 45%,#2b5f8f 100%);color:#fff;position:relative;overflow:hidden}
+.top::after{content:"";position:absolute;inset:auto -60px -90px auto;width:340px;height:340px;border-radius:50%;
+  background:radial-gradient(circle,#ffd27a33,transparent 70%)}
+.top .in{width:min(1240px,calc(100% - 32px));margin:auto;padding:18px 0 20px;display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;position:relative;z-index:1}
+.brandline{display:flex;align-items:center;gap:12px}
+.logo{width:46px;height:46px;border-radius:12px;background:#ffffff1c;display:grid;place-items:center;flex:none}
+.kicker{font:700 .72rem/1.3 ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--amber)}
+.top h1{font-size:clamp(1.5rem,3.4vw,2.3rem);line-height:1.1;margin-top:2px}
+.top .sub{color:#d9ece8;font-size:.92rem;max-width:620px}
+.badges{display:flex;gap:6px;flex-wrap:wrap}
+.badge{font-size:.75rem;font-weight:700;padding:4px 9px;border-radius:99px;background:#ffffff1f;border:1px solid #ffffff38;white-space:nowrap}
+
+/* ---------- layout ---------- */
+.shell{width:min(1240px,calc(100% - 32px));margin:18px auto 40px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:20px;align-items:start}
+nav.side{position:sticky;top:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px;box-shadow:var(--sh)}
+nav.side a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;text-decoration:none;color:var(--ink);font-weight:650;font-size:.92rem;border-left:4px solid transparent}
+nav.side a .dot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+nav.side a:hover{background:#f0f4f2}
+nav.side a[aria-current="page"]{background:color-mix(in srgb,var(--c) 12%,white);border-left-color:var(--c);color:color-mix(in srgb,var(--c) 75%,black)}
+nav.side .navnote{font-size:.75rem;color:var(--ink2);padding:10px 10px 4px;border-top:1px solid var(--line);margin-top:8px}
+
+main section.view{display:none}
+main section.view.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:.3;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+.vhead{border-radius:var(--r);padding:20px 22px;color:#fff;background:linear-gradient(120deg,var(--c),color-mix(in srgb,var(--c) 55%,#0d2f37));box-shadow:var(--sh);margin-bottom:16px}
+.vhead .kicker{color:#fff;opacity:.85}
+.vhead h2{font-size:clamp(1.45rem,3vw,2rem);margin:3px 0 6px}
+.vhead p{max-width:820px;color:#ffffffe6;font-size:.95rem}
+.vhead .ask{margin-top:10px;display:inline-block;background:#ffffff22;border:1px solid #ffffff44;border-radius:9px;padding:6px 10px;font-size:.84rem}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;box-shadow:var(--sh);min-width:0}
+.card+.card{margin-top:16px}
+.grid2>.card+.card,.grid3>.card+.card{margin-top:0}
+.card h3{font-size:1.08rem;margin-bottom:4px}
+.card .tag{font:700 .7rem/1.3 ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--c,var(--brand2));margin-bottom:4px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:16px;align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.mt{margin-top:16px}
+.note,small{color:var(--ink2);font-size:.85rem}
+.lead{font-size:.95rem;color:var(--ink2)}
+
+/* ---------- formulários ---------- */
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin:12px 0}
+.fields.three{grid-template-columns:repeat(3,1fr)}
+.f{display:block;font-size:.83rem;font-weight:700;line-height:1.3}
+.f>span{display:block;margin-bottom:5px}
+.f input,.f select,.f textarea{width:100%;min-height:40px;border:1px solid #a9bcb6;border-radius:8px;padding:8px 10px;background:#fff}
+.f textarea{min-height:60px;resize:vertical}
+.f input:focus,.f select:focus{border-color:var(--c,var(--brand2))}
+.wide{grid-column:1/-1}
+.f>span.pair,.pair{display:flex;align-items:center;gap:6px;margin:0}
+.pair input{min-width:0}
+.pair em{font-style:normal;font-weight:600;color:var(--ink2);white-space:nowrap;font-size:.82rem}
+.seg{display:inline-grid;grid-auto-flow:column;gap:4px;background:#eef3f1;padding:4px;border-radius:10px;margin:8px 0}
+.seg label{cursor:pointer}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg span{display:block;padding:7px 12px;border-radius:7px;font-weight:700;font-size:.86rem;color:var(--ink2)}
+.seg input:checked+span{background:#fff;color:var(--c,var(--brand2));box-shadow:0 1px 3px #0002}
+.seg input:focus-visible+span{outline:3px solid #b26a1c}
+
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{cursor:pointer;border:1px solid var(--line);border-radius:9px;padding:9px 13px;background:#fff;font-weight:700;font-size:.87rem}
+.btn:hover{border-color:#9db3ad}
+.btn.pri{background:var(--c,var(--brand2));border-color:var(--c,var(--brand2));color:#fff}
+.btn.pri:hover{filter:brightness(1.07)}
+.btn.ex{background:#fff7e3;border-color:#efcf86;color:#6b4a00}
+.btn.sm{padding:5px 9px;font-size:.8rem}
+.btn:disabled{opacity:.5;cursor:default}
+.err{color:var(--bad);font-weight:700;font-size:.88rem;margin-top:10px}
+.exnote{display:inline-flex;gap:6px;align-items:center;margin-top:10px;font-size:.8rem;font-weight:700;color:#6b4a00;background:#fff3cf;border:1px dashed #e2b54c;padding:4px 9px;border-radius:8px}
+
+/* ---------- KPIs ---------- */
+.kpi{border-radius:12px;padding:14px 15px;background:color-mix(in srgb,var(--k) 9%,white);border:1px solid color-mix(in srgb,var(--k) 30%,white);min-width:0}
+.kpi .lab{font-size:.78rem;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em}
+.kpi .val{font:800 1.75rem/1.15 system-ui,sans-serif;letter-spacing:-.03em;color:color-mix(in srgb,var(--k) 80%,black);font-variant-numeric:tabular-nums;margin:4px 0 2px;overflow-wrap:anywhere}
+.kpi .hint{font-size:.78rem;color:var(--ink2)}
+.kpi.big .val{font-size:2.3rem}
+
+.metric{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:.92rem}
+.metric strong{font-variant-numeric:tabular-nums;font-size:1.05rem;text-align:right}
+.metric:last-child{border-bottom:0}
+.sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px;vertical-align:-1px}
+
+/* ---------- avisos ---------- */
+.callout{border-radius:10px;padding:11px 14px;font-size:.88rem;border-left:4px solid var(--cl);background:color-mix(in srgb,var(--cl) 8%,white);margin-top:12px}
+.callout strong{color:color-mix(in srgb,var(--cl) 80%,black)}
+.callout.warn{--cl:var(--warn)} .callout.bad{--cl:var(--bad)} .callout.good{--cl:var(--good)} .callout.info{--cl:#2b6cb0}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:.74rem;font-weight:800;padding:3px 8px;border-radius:99px;white-space:nowrap}
+.pill.good{background:#e3f4e7;color:#145c2b}.pill.warn{background:#fff0d6;color:#7a4700}.pill.bad{background:#fde3e1;color:#8c1d17}.pill.info{background:#e4eefb;color:#1d4f91}.pill.neu{background:#eceff1;color:#37474f}
+
+/* ---------- tabelas ---------- */
+.tw{overflow-x:auto;margin-top:10px;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#f2f6f4;font-size:.76rem;text-transform:uppercase;letter-spacing:.04em;color:var(--ink2);white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+td input{width:100%;min-width:64px;border:1px solid #c2d1cc;border-radius:6px;padding:5px 7px}
+
+/* ---------- gráficos ---------- */
+.chart{position:relative;margin-top:10px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font-family:system-ui,sans-serif;fill:var(--ink2);font-size:12px}
+.chart .grid{stroke:#e3eae7}
+.chart .axis{stroke:#b8c7c2}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.82rem;color:var(--ink);margin-top:8px}
+.legend span{display:inline-flex;align-items:center}
+.tip{position:fixed;z-index:50;pointer-events:none;background:#17282b;color:#fff;font-size:.8rem;line-height:1.4;padding:7px 10px;border-radius:8px;box-shadow:0 6px 16px #0004;max-width:260px;opacity:0;transition:opacity .1s}
+.tip.on{opacity:1}
+.tip b{color:#ffd27a}
+
+/* ---------- módulos (cartões) ---------- */
+.mods{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.mod{display:block;text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--line);border-top:5px solid var(--c);border-radius:12px;padding:13px 14px;transition:transform .12s,box-shadow .12s}
+.mod:hover{transform:translateY(-2px);box-shadow:0 10px 22px #0f3d3a1c}
+.mod h4{font-size:.96rem;color:color-mix(in srgb,var(--c) 80%,black);margin-bottom:3px}
+.mod p{font-size:.82rem;color:var(--ink2);line-height:1.4}
+
+.quote{border-left:4px solid var(--amber);background:#fffaf0;border-radius:0 10px 10px 0;padding:10px 13px;font-size:.9rem}
+.quote .t{font:700 .72rem ui-monospace,monospace;color:#8a5a00}
+.quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+
+/* ---------- pH ---------- */
+.phbar{position:relative;height:46px;border-radius:12px;margin:18px 0 30px;
+  background:linear-gradient(90deg,#c62828 0%,#ef6c00 22%,#f9a825 38%,#7cb342 52%,#00897b 66%,#1e88e5 82%,#5e35b1 100%)}
+.phbar .zone{position:absolute;top:-18px;font-size:.72rem;font-weight:800;color:var(--ink2);transform:translateX(-50%);white-space:nowrap}
+.phbar .tick{position:absolute;bottom:-20px;font-size:.72rem;color:var(--ink2);transform:translateX(-50%)}
+.phbar .needle{position:absolute;top:-6px;bottom:-6px;width:6px;margin-left:-3px;border-radius:3px;background:#17282b;box-shadow:0 0 0 3px #fff;transition:left .15s}
+.phbar .thr{position:absolute;top:0;bottom:0;border-left:2px dashed #ffffffcc}
+input[type=range]{width:100%;accent-color:var(--c-ph)}
+
+/* ---------- ensaios ---------- */
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.col{background:#eef3f1;border-radius:12px;padding:10px;min-height:120px}
+.col h4{font-size:.84rem;text-transform:uppercase;letter-spacing:.05em;color:var(--ink2);margin:2px 4px 8px;display:flex;justify-content:space-between}
+.exp{background:#fff;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:10px;padding:10px 11px;margin-bottom:8px}
+.exp h5{margin:0 0 3px;font-size:.9rem}
+.exp p{font-size:.8rem;color:var(--ink2);margin:3px 0}
+.exp .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.exp select{font-size:.78rem;border:1px solid #c2d1cc;border-radius:6px;padding:3px 5px}
+.progress{height:10px;border-radius:99px;background:#e3eae7;overflow:hidden;display:flex;margin-top:8px}
+.progress i{display:block;height:100%}
+.timeline{list-style:none;padding:0;margin:12px 0 0;position:relative}
+.timeline::before{content:"";position:absolute;left:9px;top:4px;bottom:4px;width:2px;background:#cfdcd7}
+.timeline li{position:relative;padding:0 0 12px 30px;font-size:.88rem}
+.timeline li::before{content:"";position:absolute;left:3px;top:4px;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--c,var(--c-ens))}
+.timeline li.past::before{background:var(--c,var(--c-ens))}
+.timeline b{display:inline-block;min-width:96px}
+
+details.acc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-top:10px}
+details.acc summary{cursor:pointer;font-weight:750}
+details.acc p,details.acc ul{font-size:.9rem;margin:8px 0 4px}
+
+.nozzles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+.noz{border:1px solid var(--line);border-radius:12px;padding:12px;background:linear-gradient(180deg,color-mix(in srgb,var(--c-bico) 7%,white),#fff)}
+.noz h4{font-size:.92rem;margin:6px 0 4px}
+.noz p{font-size:.8rem;color:var(--ink2);line-height:1.4;margin-top:4px}
+.noz svg{width:100%;height:64px}
+
+footer{width:min(1240px,calc(100% - 32px));margin:0 auto 30px;color:var(--ink2);font-size:.8rem;border-top:1px solid var(--line);padding-top:12px}
+
+/* ---------- responsivo ---------- */
+@media (max-width:1020px){
+  .mods{grid-template-columns:repeat(2,1fr)}
+  .grid4{grid-template-columns:repeat(2,1fr)}
+  .nozzles{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:860px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  nav.side{position:sticky;top:0;z-index:20;display:flex;overflow-x:auto;gap:4px;padding:6px;border-radius:0 0 12px 12px}
+  nav.side a{white-space:nowrap;border-left:0;border-bottom:3px solid transparent;padding:8px 10px}
+  nav.side a[aria-current="page"]{border-bottom-color:var(--c)}
+  nav.side .navnote{display:none}
+  .grid2,.grid3,.quotes,.board{grid-template-columns:1fr}
+}
+@media (max-width:520px){
+  .fields,.fields.three,.grid4,.mods,.nozzles{grid-template-columns:1fr}
+  .card{padding:15px}
+  .vhead{padding:16px}
+}
+@media print{
+  nav.side,.actions,.top .badges{display:none}
+  .shell{grid-template-columns:1fr}
+  main section.view{display:block!important;break-after:page}
+  .card,.vhead{box-shadow:none}
+}
+
+/* ---------- exportar / importar ---------- */
+.check{display:flex;align-items:center;gap:8px;font-size:.88rem;font-weight:600;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--c-dados)}
+.f input[type=file]{padding:7px;background:#faf7fc}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:#17282b;color:#fff;padding:10px 16px;border-radius:10px;font-size:.88rem;font-weight:600;box-shadow:0 8px 20px #0004;opacity:0;pointer-events:none;transition:.2s;z-index:60;max-width:calc(100% - 24px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast a{color:#ffd27a}
+nav.side .navnote a.lnk{display:inline;padding:0;border:0;font-weight:700;font-size:inherit;color:var(--c-dados);text-decoration:underline}
+
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="in">
+    <div class="brandline">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 40 40" width="34" height="34" fill="none"><path d="M20 36V14" stroke="#cfe6b4" stroke-width="2.2"/><path d="M20 22c-6-1-10-5-11-10 6 0 10 4 11 10Zm0-4c5-1 9-5 10-10-6 0-9 4-10 10Z" fill="#7fb07a"/><g fill="#ffd27a"><circle cx="12" cy="27" r="2"/><circle cx="28" cy="29" r="2"/><circle cx="16" cy="33" r="1.6"/><circle cx="25" cy="35" r="1.6"/></g></svg>
+      </div>
+      <div>
+        <div class="kicker">Cravo-da-índia · Baixo Sul da Bahia</div>
+        <h1>Ethrel no Cravo</h1>
+        <p class="sub">Painel gerencial da colheita química: quanto vai para o solo, quanto se aplica, com que pH, quantos furos e quais ensaios faltam.</p>
+      </div>
+    </div>
+    <div class="badges"><span class="badge">Versão 2.1</span><span class="badge">Funciona sem internet</span><span class="badge">Exemplos fictícios marcados</span></div>
+  </div>
+</header>
+
+<div class="shell">
+<nav class="side" aria-label="Módulos">
+  <a href="#geral" style="--c:var(--c-geral)"><i class="dot"></i>Visão geral</a>
+  <a href="#solo" style="--c:var(--c-solo)"><i class="dot"></i>Perda ao solo</a>
+  <a href="#dose" style="--c:var(--c-dose)"><i class="dot"></i>Dose e calda</a>
+  <a href="#ph" style="--c:var(--c-ph)"><i class="dot"></i>pH e etileno</a>
+  <a href="#seringas" style="--c:var(--c-ser)"><i class="dot"></i>Seringas no tronco</a>
+  <a href="#bicos" style="--c:var(--c-bico)"><i class="dot"></i>Bicos e cobertura</a>
+  <a href="#caderno" style="--c:var(--c-cad)"><i class="dot"></i>Caderno de aplicações</a>
+  <a href="#ensaios" style="--c:var(--c-ens)"><i class="dot"></i>Plano de ensaios</a>
+  <a href="#base" style="--c:var(--c-ref)"><i class="dot"></i>Áudio × e-book</a>
+  <a href="#dados" style="--c:var(--c-dados)"><i class="dot"></i>Exportar e importar</a>
+  <p class="navnote">Os dados ficam só neste navegador. Use <a class="lnk" href="#dados">Exportar e importar</a> para guardar e recuperar.</p>
+</nav>
+
+<main>
+
+<!-- =================== VISÃO GERAL =================== -->
+<section class="view" id="v-geral" style="--c:var(--c-geral)">
+  <div class="vhead">
+    <div class="kicker">Painel gerencial</div>
+    <h2>Da pergunta ao dado de campo</h2>
+    <p>O objetivo é <strong>calcular a perda do Ethrel que vai para o solo</strong> e saber o que de fato fica na planta. Este painel junta essa conta às outras questões do áudio e do e-book: dose, pH, seringas, bicos, registro e ensaios.</p>
+  </div>
+
+  <div class="card">
+    <div class="tag">Indicadores do caderno e das calculadoras</div>
+    <h3>Situação atual</h3>
+    <p class="note" id="kpi-note">Os números abaixo vêm do caderno de aplicações e da última conta de cada módulo.</p>
+    <div class="grid4 mt" id="kpis"></div>
+    <div id="alerts"></div>
+  </div>
+
+  <div class="card">
+    <div class="tag">O que o professor disse</div>
+    <h3>Três pontos que orientam o aplicativo</h3>
+    <div class="quotes">
+      <div class="quote"><div class="t">15:22 · escorrimento</div>A maior parte da pulverização escorre, e sem molhamento retido a folha absorve quase nada.</div>
+      <div class="quote"><div class="t">13:01 · superdosagem</div>Meeiros aplicam doses acima da prática para terminar o serviço mais cedo.</div>
+      <div class="quote"><div class="t">14:12 · pesquisa no campo</div>O agricultor pode e deve fazer os próprios experimentos, filmar e registrar.</div>
+    </div>
+    <p class="note mt">Paráfrases da transcrição automática do áudio. Confira os trechos no original antes de citar.</p>
+  </div>
+
+  <div class="card">
+    <div class="tag">Módulos</div>
+    <h3>Por onde começar</h3>
+    <div class="mods mt">
+      <a class="mod" href="#solo" style="--c:var(--c-solo)"><h4>Perda ao solo</h4><p>Cenário ou coletores com traçador. Separa solo, deriva e o que fica na copa.</p></a>
+      <a class="mod" href="#dose" style="--c:var(--c-dose)"><h4>Dose e calda</h4><p>Compara a dose praticada com a de referência e monta os níveis do ensaio de redução.</p></a>
+      <a class="mod" href="#ph" style="--c:var(--c-ph)"><h4>pH e etileno</h4><p>Onde a calda segura o etileno e onde começa a liberá-lo. Datas do ensaio de pH.</p></a>
+      <a class="mod" href="#seringas" style="--c:var(--c-ser)"><h4>Seringas no tronco</h4><p>Risco de infecção por talhão quando aumenta o número de furos.</p></a>
+      <a class="mod" href="#bicos" style="--c:var(--c-bico)"><h4>Bicos e cobertura</h4><p>Planeja o fatorial de bicos e pressões e compara a cobertura medida.</p></a>
+      <a class="mod" href="#caderno" style="--c:var(--c-cad)"><h4>Caderno de aplicações</h4><p>Registro por talhão: quem aplicou, dose, pH, bico, vento e mortalidade.</p></a>
+      <a class="mod" href="#ensaios" style="--c:var(--c-ens)"><h4>Plano de ensaios</h4><p>Quadro com os ensaios ligados ao Ethrel, situação e prazos.</p></a>
+      <a class="mod" href="#base" style="--c:var(--c-ref)"><h4>Áudio × e-book</h4><p>O que foi dito, o que o e-book sustenta e o que falta medir.</p></a>
+      <a class="mod" href="#dados" style="--c:var(--c-dados)"><h4>Exportar e importar</h4><p>Histórico de cálculos e cópia de tudo em Excel ou CSV, para recuperar depois.</p></a>
+    </div>
+  </div>
+
+  <div class="callout warn"><strong>Limite do painel.</strong> As contas estimam deposição, dose e risco. Não medem absorção pela folha nem provam que o Ethrel causa a morte súbita. O aplicativo não recomenda dose, bico nem pH: essas decisões cabem ao responsável técnico, com base no rótulo, no receituário e nos ensaios.</div>
+</section>
+
+<!-- =================== PERDA AO SOLO =================== -->
+<section class="view" id="v-solo" style="--c:var(--c-solo)">
+  <div class="vhead">
+    <div class="kicker">Módulo 1 · Pedido central do professor</div>
+    <h2>Quanto Ethrel vai para o solo?</h2>
+    <p>Calcule a fração da calda que chega ao solo, em litros e em gramas de etefom. No modo cenário você testa uma hipótese; no modo coletores a estimativa vem de medições com traçador.</p>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="tag">01 · Entradas</div>
+      <h3>Aplicação na parcela</h3>
+      <div class="seg" role="radiogroup" aria-label="Modo de cálculo">
+        <label><input type="radio" name="solo-mode" value="cen" checked><span>Simular cenário</span></label>
+        <label><input type="radio" name="solo-mode" value="col"><span>Usar coletores</span></label>
+      </div>
+      <form id="f-solo" novalidate>
+        <div class="fields">
+          <label class="f"><span>Calda pulverizada na parcela (L)</span><input id="s-vol" inputmode="decimal" placeholder="Ex.: 100"></label>
+          <label class="f"><span>Plantas na parcela</span><input id="s-pl" inputmode="numeric" placeholder="Opcional"></label>
+          <label class="f wide"><span>Dose de produto comercial na calda</span>
+            <span class="pair"><input id="s-dml" inputmode="decimal" placeholder="mL"><em>mL em</em><input id="s-dbase" inputmode="decimal" placeholder="L"><em>L de água</em></span></label>
+          <label class="f wide"><span>Etefom no produto comercial (g/L)</span><input id="s-conc" inputmode="decimal" placeholder="Confira no rótulo"></label>
+        </div>
+        <div id="s-cen">
+          <div class="fields">
+            <label class="f"><span>Chega ao solo (%)</span><input id="s-psolo" inputmode="decimal" placeholder="0 a 100"></label>
+            <label class="f"><span>Sai por deriva (%)</span><input id="s-pder" inputmode="decimal" placeholder="Opcional"></label>
+          </div>
+          <p class="note">Os percentuais são hipóteses suas. Sem coleta, a calculadora não os estima.</p>
+        </div>
+        <div id="s-col" hidden>
+          <div class="fields">
+            <label class="f wide"><span>Traçador na calda (mg/L)</span><input id="s-trc" inputmode="decimal" placeholder="Ex.: corante ou sal medido em laboratório"></label>
+            <label class="f"><span>Área sob a copa (m²)</span><input id="s-a1" inputmode="decimal"></label>
+            <label class="f"><span>Área fora da copa (m²)</span><input id="s-a2" inputmode="decimal"></label>
+            <label class="f"><span>Traçador sob a copa (mg/m²)</span><input id="s-d1" inputmode="decimal" placeholder="Média dos coletores"></label>
+            <label class="f"><span>Traçador fora da copa (mg/m²)</span><input id="s-d2" inputmode="decimal" placeholder="Média dos coletores"></label>
+            <label class="f wide"><span>Deriva medida (% da calda)</span><input id="s-pder2" inputmode="decimal" placeholder="Opcional, de coletores de deriva"></label>
+          </div>
+          <p class="note">Use zero para uma zona sem área e deixe a deposição dela em branco. Não use zero no lugar de uma medição que faltou.</p>
+        </div>
+        <div class="actions">
+          <button class="btn pri" type="submit">Calcular</button>
+          <button class="btn ex" type="button" id="s-ex">Preencher exemplo</button>
+          <button class="btn" type="button" id="s-clear">Limpar</button>
+        </div>
+        <p class="exnote" id="s-exnote" hidden>Exemplo fictício para testar a conta, não é dado de campo</p>
+        <p class="err" id="s-err" role="alert" hidden></p>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="tag">02 · Resultado</div>
+      <h3>Para onde foi a calda</h3>
+      <div aria-live="polite">
+        <p class="note" id="s-empty">Preencha os dados e toque em <strong>Calcular</strong>.</p>
+        <div id="s-out" hidden>
+          <div class="grid2" style="grid-template-columns:1fr 1fr;gap:10px">
+            <div class="kpi big" style="--k:var(--s-solo)"><div class="lab">Chega ao solo</div><div class="val" id="s-k1"></div><div class="hint" id="s-k1h"></div></div>
+            <div class="kpi big" style="--k:var(--c-dose)"><div class="lab">Etefom no solo</div><div class="val" id="s-k2"></div><div class="hint" id="s-k2h"></div></div>
+          </div>
+          <div class="chart" id="s-chart"></div>
+          <div id="s-metrics"></div>
+          <div id="s-review"></div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn" type="button" id="s-save" disabled>Guardar para comparar</button>
+        <button class="btn" type="button" id="s-csv" disabled>Baixar CSV</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="tag">03 · Comparação</div>
+    <h3>Cenários lado a lado</h3>
+    <p class="note">Guarde resultados com nomes (por exemplo, bico, pressão ou dose) para comparar. Os três primeiros são exemplos fictícios.</p>
+    <div class="chart" id="s-cmp"></div>
+    <div class="legend"><span><i class="sw" style="background:var(--s-copa)"></i>Fica na copa ou não contabilizado</span><span><i class="sw" style="background:var(--s-solo)"></i>Chega ao solo</span><span><i class="sw" style="background:var(--s-deriva)"></i>Deriva</span></div>
+    <div class="tw" id="s-cmptab"></div>
+  </div>
+
+  <details class="acc"><summary>Como a conta é feita</summary>
+    <p><strong>Etefom na calda (mg/L)</strong> = dose (mL) ÷ água (L) × etefom no produto (g/L). Exemplo: 70 mL em 20 L de um produto com 240 g/L dão 0,84 g/L.</p>
+    <p><strong>Cenário:</strong> calda no solo = volume × % solo ÷ 100. Etefom no solo = calda no solo × etefom na calda.</p>
+    <p><strong>Coletores:</strong> em cada zona, deposição média do traçador (mg/m²) × área (m²). A soma dividida pela massa de traçador pulverizada (volume × concentração) dá a fração que chegou ao solo. Supõe-se que o traçador acompanha a calda; essa fração é aplicada ao etefom. 1 µg/cm² = 10 mg/m².</p>
+    <p><strong>O que sobra</strong> (100% − solo − deriva) aparece como “fica na copa ou não contabilizado”. Não é absorção: inclui o que secou na folha, o que caiu no sombrite, o que evaporou e o erro de medição.</p>
+  </details>
+</section>
+
+<!-- =================== DOSE =================== -->
+<section class="view" id="v-dose" style="--c:var(--c-dose)">
+  <div class="vhead">
+    <div class="kicker">Módulo 2 · Superdosagem e redução de dose</div>
+    <h2>Dose e calda: quanto está sendo aplicado</h2>
+    <p>Compare a dose de cada aplicador com uma dose de referência (rótulo ou receituário) e monte os níveis de um ensaio de redução de dose, como o professor propôs.</p>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="tag">01 · Entradas</div>
+      <h3>Doses praticadas</h3>
+      <form id="f-dose" novalidate>
+        <div class="fields">
+          <label class="f"><span>Etefom no produto (g/L)</span><input id="d-conc" inputmode="decimal" placeholder="Confira no rótulo"></label>
+          <label class="f"><span>Calda por planta (L)</span><input id="d-vpl" inputmode="decimal" placeholder="Ex.: 2"></label>
+          <label class="f"><span>Plantas no talhão</span><input id="d-np" inputmode="numeric" placeholder="Ex.: 500"></label>
+          <label class="f"><span>Preço do produto (R$/L)</span><input id="d-preco" inputmode="decimal" placeholder="Opcional"></label>
+          <label class="f wide"><span>Dose de referência (rótulo ou receituário)</span><span class="pair"><input id="d-ref" inputmode="decimal" placeholder="mL"><em>mL em</em><input id="d-refb" inputmode="decimal" placeholder="L"><em>L</em></span></label>
+          <label class="f wide"><span>Dose do proprietário</span><span class="pair"><input id="d-p1" inputmode="decimal" placeholder="mL"><em>mL em</em><input id="d-p1b" inputmode="decimal" placeholder="L"><em>L</em></span></label>
+          <label class="f wide"><span>Dose do meeiro ou terceiro</span><span class="pair"><input id="d-p2" inputmode="decimal" placeholder="mL"><em>mL em</em><input id="d-p2b" inputmode="decimal" placeholder="L"><em>L</em></span></label>
+          <label class="f"><span>Tanque do pulverizador (L)</span><input id="d-tq" inputmode="decimal" placeholder="Ex.: 20"></label>
+        </div>
+        <div class="actions"><button class="btn pri" type="submit">Calcular</button><button class="btn ex" type="button" id="d-ex">Preencher exemplo</button><button class="btn" type="button" id="d-clear">Limpar</button></div>
+        <p class="exnote" id="d-exnote" hidden>Exemplo fictício. A dose de referência do exemplo não é recomendação</p>
+        <p class="err" id="d-err" role="alert" hidden></p>
+      </form>
+      <div class="callout info"><strong>Sobre os “70 mL” do áudio.</strong> O professor chama de superdosagem a prática de 70 mL, mas a transcrição não deixa claro em quantos litros de água. Confirme a base com o grupo antes de usar o número.</div>
+    </div>
+    <div class="card">
+      <div class="tag">02 · Resultado</div>
+      <h3>Dose em relação à referência</h3>
+      <p class="note" id="d-empty">Preencha e toque em <strong>Calcular</strong>.</p>
+      <div id="d-out" hidden>
+        <div class="chart" id="d-chart"></div>
+        <div class="tw" id="d-tab"></div>
+        <div id="d-alert"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card" id="d-plan" hidden>
+    <div class="tag">03 · Ensaio de redução de dose</div>
+    <h3>Níveis para o tanque</h3>
+    <p class="note">Níveis ilustrativos em relação à dose de referência, com a prática atual como comparação. Defina os níveis finais com o responsável técnico e mantenha uma testemunha com a dose de referência.</p>
+    <div class="tw" id="d-plantab"></div>
+  </div>
+</section>
+
+<!-- =================== pH =================== -->
+<section class="view" id="v-ph" style="--c:var(--c-ph)">
+  <div class="vhead">
+    <div class="kicker">Módulo 3 · Química da calda</div>
+    <h2>pH e etileno: quando a molécula se abre</h2>
+    <p>O etefom é estável em meio ácido e libera etileno à medida que o pH sobe acima de cerca de 4 (e-book, cap. 15A). Os agricultores já ajustam o pH da calda por conta própria (áudio, 05:04).</p>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="tag">01 · Leitura do pH</div>
+      <h3>Em que faixa está a sua calda?</h3>
+      <label class="f mt"><span>pH medido na calda: <output id="ph-val">3,0</output></span><input type="range" id="ph" min="1" max="8" step="0.1" value="3"></label>
+      <div class="phbar" aria-hidden="true">
+        <span class="zone" style="left:18%">Etileno retido</span>
+        <span class="zone" style="left:50%">Transição</span>
+        <span class="zone" style="left:80%">Liberação crescente</span>
+        <span class="thr" style="left:42.86%"></span>
+        <span class="needle" id="ph-needle"></span>
+        <span class="tick" style="left:0%">1</span><span class="tick" style="left:28.57%">3</span><span class="tick" style="left:42.86%">4</span><span class="tick" style="left:57.14%">5</span><span class="tick" style="left:85.71%">7</span><span class="tick" style="left:100%">8</span>
+      </div>
+      <div id="ph-read"></div>
+      <p class="note mt">Faixas esquemáticas, só a partir do limiar de cerca de pH 4 citado no e-book. O app não calcula a velocidade de liberação: ela depende também da temperatura e do tempo da calda no tanque.</p>
+    </div>
+    <div class="card">
+      <div class="tag">02 · O pH muda o efeito conforme o método</div>
+      <h3>Pulverização × seringa</h3>
+      <div class="tw"><table>
+        <thead><tr><th>Método</th><th>pH mais baixo</th><th>pH mais alto</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Pulverização</strong></td><td>A molécula chega inteira à folha e o etileno sai dentro da planta.</td><td>Parte do etileno pode se perder no tanque e no ar antes de chegar ao alvo.</td></tr>
+          <tr><td><strong>Seringa no tronco</strong></td><td>Preserva a molécula, mas aumenta o halo de tecido morto ao redor do furo.</td><td>Halo menor, molécula menos estável. O ponto ótimo é empírico.</td></tr>
+        </tbody></table></div>
+      <p class="note mt">Fonte: e-book, cap. 15A, p. 228. O halo de tecido morto é um substrato preferencial para um fungo necrotrófico.</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="tag">03 · Ensaio de pH na seringa (cap. 15A)</div>
+    <h3>Três faixas de pH em 15 árvores, halo medido aos 30 dias</h3>
+    <div class="fields three">
+      <label class="f"><span>Data da injeção</span><input type="date" id="ph-d"></label>
+      <label class="f"><span>Árvores por faixa</span><input id="ph-n" inputmode="numeric" value="5"></label>
+      <label class="f"><span>Seringas por árvore</span><input id="ph-s" inputmode="numeric" value="2"></label>
+    </div>
+    <div id="ph-plan"></div>
+  </div>
+</section>
+
+<!-- =================== SERINGAS =================== -->
+<section class="view" id="v-seringas" style="--c:var(--c-ser)">
+  <div class="vhead">
+    <div class="kicker">Módulo 4 · Injeção de etefom por seringa</div>
+    <h2>Mais seringas, mais feridas: o risco por talhão</h2>
+    <p>Cada furo é uma porta de entrada. Com um risco pequeno por furo, o risco somado do talhão cresce rápido com o número de seringas e de passagens por safra.</p>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="tag">01 · Entradas</div>
+      <h3>Talhão e prática</h3>
+      <form id="f-ser" novalidate>
+        <div class="fields">
+          <label class="f"><span>Árvores no talhão</span><input id="r-n" inputmode="numeric" value="500"></label>
+          <label class="f"><span>Seringas por árvore</span><input id="r-s" inputmode="numeric" value="6"></label>
+          <label class="f"><span>Passagens por safra</span><input id="r-k" inputmode="numeric" value="1"></label>
+          <label class="f"><span>Risco por furo (%)</span><input id="r-p" inputmode="decimal" value="0,05"></label>
+        </div>
+        <div class="actions"><button class="btn pri" type="submit">Calcular</button><button class="btn ex" type="button" id="r-ex">Exemplo do e-book (2 × 6)</button></div>
+        <p class="err" id="r-err" role="alert" hidden></p>
+      </form>
+      <div class="callout warn"><strong>O risco por furo não foi medido.</strong> O valor de 0,05% é o que o cap. 12 admite para endoterapia com fungicida, sem medida que o sustente. Um furo com calda ácida de etefom soma injúria química à ferida.</div>
+      <div class="callout info"><strong>Divergência a confirmar:</strong> o áudio fala em passar de 3 para 6 seringas; o e-book (p. 227) registra de 2 para 6.</div>
+    </div>
+    <div class="card">
+      <div class="tag">02 · Resultado</div>
+      <h3>Chance de ao menos uma infecção por safra</h3>
+      <div id="r-out"></div>
+      <div class="chart" id="r-chart"></div>
+      <div class="legend" id="r-leg"></div>
+    </div>
+  </div>
+  <div class="grid2 mt">
+    <div class="card">
+      <div class="tag">03 · Quantas feridas o ensaio precisa?</div>
+      <h3>Regra dos três</h3>
+      <p class="lead">Zero infecções em <em>n</em> feridas só mostra que o risco é menor que 3/<em>n</em>, com 95% de confiança.</p>
+      <div class="fields">
+        <label class="f"><span>Feridas observadas sem infecção</span><input id="r3-n" inputmode="numeric" value="200"></label>
+        <label class="f"><span>Risco que se quer descartar (%)</span><input id="r3-p" inputmode="decimal" value="0,05"></label>
+      </div>
+      <div id="r3-out"></div>
+    </div>
+    <div class="card">
+      <div class="tag">04 · Ordem de escalonamento (cap. 15A)</div>
+      <h3>Testar primeiro o que custa menos e arrisca menos</h3>
+      <ol class="lead" style="padding-left:20px;margin:8px 0 0">
+        <li>Dose e volume por ponto</li>
+        <li>pH e formulação</li>
+        <li>Veículo que distribua melhor a partir de poucos pontos</li>
+        <li>Vedação do furo, como tratamento sob teste</li>
+        <li>Só então mais furos, com testemunha e monitoramento do colo</li>
+      </ol>
+      <p class="note mt">A sequência cogitada pelo grupo começa por mais seringas, o fator que multiplica as feridas. O e-book propõe a ordem inversa.</p>
+    </div>
+  </div>
+</section>
+
+<!-- =================== BICOS =================== -->
+<section class="view" id="v-bicos" style="--c:var(--c-bico)">
+  <div class="vhead">
+    <div class="kicker">Módulo 5 · Tecnologia de aplicação</div>
+    <h2>Bicos e cobertura: menos escorrimento, mais alvo</h2>
+    <p>O professor viu no café que o bico errado molha só a parte de fora. Ele sugere discutir bicos para a lança e testá-los em campo. Este módulo planeja esse fatorial e compara a cobertura medida.</p>
+  </div>
+  <div class="card">
+    <div class="tag">01 · O que o áudio e o e-book dizem dos bicos</div>
+    <h3>Características citadas</h3>
+    <div class="nozzles" id="noz"></div>
+    <p class="note mt">Descrições qualitativas do áudio e do e-book, não indicação de bico. Escolha o bico com o responsável técnico, pelo catálogo do fabricante e pelo resultado do ensaio.</p>
+  </div>
+  <div class="grid2 mt">
+    <div class="card">
+      <div class="tag">02 · Planejar o fatorial</div>
+      <h3>Tamanho do ensaio</h3>
+      <form id="f-fat" novalidate>
+        <div class="fields">
+          <label class="f wide"><span>Bicos (separe por vírgula)</span><input id="b-bicos" value="Cone cheio (atual), Leque, Jato grosso"></label>
+          <label class="f wide"><span>Pressões (separe por vírgula)</span><input id="b-pres" value="Baixa, Alta"></label>
+          <label class="f"><span>Árvores por combinação</span><input id="b-arv" inputmode="numeric" value="5"></label>
+          <label class="f"><span>Cartões por árvore</span><input id="b-pos" inputmode="numeric" value="4"></label>
+        </div>
+        <div class="actions"><button class="btn pri" type="submit">Montar ensaio</button></div>
+      </form>
+      <div id="b-size"></div>
+    </div>
+    <div class="card">
+      <div class="tag">03 · Resultados medidos</div>
+      <h3>Cobertura e escorrimento por combinação</h3>
+      <p class="note">Digite as médias de cada combinação: cobertura do papel hidrossensível (%) e calda que chegou ao solo (%), se houver coletores.</p>
+      <div class="actions" style="margin-top:6px"><button class="btn ex sm" type="button" id="b-ex">Preencher exemplo</button><button class="btn sm" type="button" id="b-clear">Limpar resultados</button></div>
+      <p class="exnote" id="b-exnote" hidden>Valores fictícios de cobertura, só para ver o gráfico</p>
+      <div class="tw" id="b-tab"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="tag">04 · Comparação</div>
+    <h3>Cobertura e chegada ao solo por combinação</h3>
+    <div class="chart" id="b-chart"></div>
+    <div class="legend"><span><i class="sw" style="background:var(--s-copa)"></i>Cobertura do cartão na copa (%)</span><span><i class="sw" style="background:var(--s-solo)"></i>Chega ao solo (%)</span></div>
+    <p class="note">A área manchada do papel hidrossensível não entra na conta de massa do módulo 1: mede onde a gota bateu, não quantos miligramas ficaram.</p>
+  </div>
+</section>
+
+<!-- =================== CADERNO =================== -->
+<section class="view" id="v-caderno" style="--c:var(--c-cad)">
+  <div class="vhead">
+    <div class="kicker">Módulo 6 · Registro de campo</div>
+    <h2>Caderno de aplicações por talhão</h2>
+    <p>O e-book lista a dose e a frequência do regulador por talhão entre as dez informações que mais mudariam as conclusões. Registre cada aplicação para montar a coorte de dose × mortalidade.</p>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="tag">01 · Nova aplicação</div>
+      <h3>Registrar</h3>
+      <form id="f-cad" novalidate>
+        <div class="fields">
+          <label class="f"><span>Data</span><input type="date" id="c-data"></label>
+          <label class="f"><span>Talhão</span><input id="c-tal" placeholder="Ex.: T1 Fazenda X"></label>
+          <label class="f"><span>Quem aplicou</span><select id="c-quem"><option>Proprietário</option><option>Meeiro</option><option>Terceiro contratado</option></select></label>
+          <label class="f"><span>Método</span><select id="c-met"><option>Pulverização</option><option>Seringa no tronco</option></select></label>
+          <label class="f"><span>Dose aplicada (% da referência)</span><input id="c-dose" inputmode="decimal" placeholder="100 = dose de referência"></label>
+          <label class="f"><span>pH da calda</span><input id="c-ph" inputmode="decimal" placeholder="Opcional"></label>
+          <label class="f"><span>Plantas tratadas</span><input id="c-pl" inputmode="numeric"></label>
+          <label class="f"><span>Seringas por árvore</span><input id="c-ser" inputmode="numeric" placeholder="Só para seringa"></label>
+          <label class="f"><span>Bico e pressão</span><input id="c-bico" placeholder="Ex.: leque, baixa"></label>
+          <label class="f"><span>Vento</span><select id="c-vento"><option value="">Não anotado</option><option>Calmo</option><option>Brisa leve</option><option>Moderado</option><option>Forte</option></select></label>
+          <label class="f"><span>Plantas mortas no talhão (safra)</span><input id="c-mor" inputmode="numeric" placeholder="Opcional"></label>
+          <label class="f"><span>Queda de folhas observada (%)</span><input id="c-qf" inputmode="decimal" placeholder="Opcional, estimativa visual"></label>
+          <label class="f wide"><span>Observações</span><input id="c-obs" placeholder="Chuva, EPI, receituário, filmagem…"></label>
+        </div>
+        <div class="actions"><button class="btn pri" type="submit">Salvar aplicação</button><button class="btn ex" type="button" id="c-ex">Carregar exemplos</button><button class="btn" type="button" id="c-csv">Baixar CSV</button><button class="btn" type="button" id="c-wipe">Apagar tudo</button></div>
+        <p class="err" id="c-err" role="alert" hidden></p>
+      </form>
+    </div>
+    <div class="card">
+      <div class="tag">02 · Indicadores</div>
+      <h3>Resumo do caderno</h3>
+      <div class="grid2" style="grid-template-columns:1fr 1fr;gap:10px" id="c-kpis"></div>
+      <h3 class="mt">Dose × mortalidade por talhão</h3>
+      <div class="chart" id="c-chart"></div>
+      <p class="note">Cada ponto é um talhão: dose média (% da referência) × plantas mortas por 100 tratadas. Mostra associação, não causa: idade, drenagem e foco vizinho também pesam.</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="tag">03 · Registros</div>
+    <h3>Aplicações salvas</h3>
+    <div class="tw" id="c-tab"></div>
+  </div>
+</section>
+
+<!-- =================== ENSAIOS =================== -->
+<section class="view" id="v-ensaios" style="--c:var(--c-ens)">
+  <div class="vhead">
+    <div class="kicker">Módulo 7 · Gestão da pesquisa</div>
+    <h2>Plano de ensaios sobre o Ethrel</h2>
+    <p>Ensaios pedidos no áudio e previstos no e-book, com origem, custo e prazo. Mude a situação de cada um; o quadro fica salvo neste navegador.</p>
+  </div>
+  <div class="card">
+    <div class="tag">Andamento</div>
+    <h3 id="e-sum"></h3>
+    <div class="progress" id="e-prog"></div>
+    <div class="board" id="e-board"></div>
+    <div class="actions"><button class="btn" type="button" id="e-reset">Restaurar situação inicial</button></div>
+  </div>
+  <div class="card">
+    <div class="tag">Calendário (plano de 90 dias do e-book, itens com etefom)</div>
+    <h3>Próximas datas</h3>
+    <ul class="timeline" id="e-time"></ul>
+    <p class="note">D+21 e D+30 caem na janela de colheita e nas festas. Fixar as datas de leitura antes de montar a rodada evita abandonar a série no meio (cap. 15A).</p>
+  </div>
+</section>
+
+<!-- =================== BASE =================== -->
+<section class="view" id="v-base" style="--c:var(--c-ref)">
+  <div class="vhead">
+    <div class="kicker">Módulo 8 · Base de evidência</div>
+    <h2>Áudio × e-book: o que está medido e o que falta</h2>
+    <p>Cada afirmação do áudio ao lado do que o e-book diz e do dado que a confirmaria. Serve para preparar a conversa com produtores e meeiros sem gerar alarme sem base.</p>
+  </div>
+  <div class="card">
+    <div class="tw" id="base-tab"></div>
+  </div>
+  <div class="card">
+    <div class="tag">Colheita química no e-book</div>
+    <h3>Por que o Ethrel é usado e o que isso custa</h3>
+    <div class="grid3 mt">
+      <div class="kpi" style="--k:var(--c-cad)"><div class="lab">Rendimento da colheita</div><div class="val">60–80</div><div class="hint">plantas/dia com Ethrel, contra cerca de 10 na escada (p. 22 e 28)</div></div>
+      <div class="kpi" style="--k:var(--c-solo)"><div class="lab">Queda dos botões</div><div class="val">3–5 dias</div><div class="hint">após a aplicação, sobre tela tipo sombrite (p. 22)</div></div>
+      <div class="kpi" style="--k:var(--c-ser)"><div class="lab">Bienalidade</div><div class="val">Agravada</div><div class="hint">a colheita química agrava a produção alternada (p. 41)</div></div>
+    </div>
+    <div class="callout warn"><strong>Recomendação socialmente cara.</strong> Se a predisposição se confirmar, o caminho realista é ajustar dose e frequência, com estudo econômico em paralelo, porque a colheita manual depende de mão de obra escassa (p. 316). Prepare essa conversa antes do resultado.</div>
+  </div>
+  <details class="acc"><summary>Fontes</summary>
+    <ul>
+      <li>Áudio do professor de Fitopatologia ao grupo do cravo (15 min 58 s), transcrição automática. Pedido do aplicativo entre 14:48 e 15:55.</li>
+      <li>E-book “Produção do Cravo-da-Índia e a Doença Morte Súbita”, rev. 9 com adendo de 25/11/2026: p. 22, 28, 41, 60, 63, 106, 131–132, 178–179, 192, 204, 223, 226–229, 314, 316, 322–324, 335 e 354.</li>
+      <li>Aplicativo anterior “Cravo de Campo · Painel de deposição no solo” (base da calculadora do módulo 1).</li>
+      <li><a href="https://repositorio.ufu.br/bitstreams/c34edab5-71f1-4f32-90a6-d6ea896c9b8f/download">UFU: exemplo de uso de coletores no café</a> (referência de método, não parâmetro para o cravo).</li>
+      <li><a href="https://www.infoteca.cnptia.embrapa.br/infoteca/handle/doc/13123">Embrapa: método de estimativa de deposição</a>.</li>
+    </ul>
+  </details>
+  <details class="acc"><summary>Quando passar para um banco de dados</summary>
+    <p>Esta versão guarda tudo no navegador do aparelho. Para um piloto com um operador, os CSVs bastam. Com várias propriedades, equipes ou safras, use um banco compartilhado (PostgreSQL, por exemplo) com controle de acesso, cópias de segurança e sincronização offline, e registre separadamente parcelas, aplicações, coletores e leituras brutas.</p>
+  </details>
+</section>
+
+<!-- =================== DADOS =================== -->
+<section class="view" id="v-dados" style="--c:var(--c-dados)">
+  <div class="vhead">
+    <div class="kicker">Módulo 9 · Guardar e recuperar</div>
+    <h2>Exportar e importar</h2>
+    <p>Cada cálculo feito nos módulos 1, 2 e 4 entra no histórico. Exporte o histórico e os demais dados (cenários, caderno, bicos e ensaios) para Excel ou CSV e importe o arquivo depois, neste ou em outro aparelho.</p>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="tag">01 · Exportar</div>
+      <h3>O que será exportado</h3>
+      <div class="grid2 mt" style="grid-template-columns:1fr 1fr;gap:10px" id="x-kpis"></div>
+      <label class="check mt"><input type="checkbox" id="x-ex" checked> Incluir os exemplos fictícios</label>
+      <div class="actions">
+        <button class="btn pri" type="button" id="x-xlsx">Baixar Excel (.xlsx)</button>
+        <button class="btn" type="button" id="x-csv">Baixar CSV</button>
+      </div>
+      <p class="note mt">O Excel traz uma aba por tabela: Leia-me, Histórico, Cenários, Caderno, Bicos e Ensaios. O CSV traz tudo em uma tabela só, com as colunas tabela, registro, campo e valor, separadas por ponto e vírgula e com vírgula decimal.</p>
+    </div>
+    <div class="card">
+      <div class="tag">02 · Importar</div>
+      <h3>Recuperar dados de um arquivo</h3>
+      <div class="fields">
+        <label class="f wide"><span>Arquivo exportado (.xlsx ou .csv)</span><input type="file" id="i-file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>
+        <label class="f wide"><span>Ao importar</span><select id="i-mode"><option value="merge">Juntar aos dados atuais</option><option value="replace">Substituir os dados atuais</option></select></label>
+      </div>
+      <div class="actions"><button class="btn pri" type="button" id="i-go" disabled>Importar</button></div>
+      <div id="i-msg" aria-live="polite"></div>
+      <p class="note mt">Aceita o arquivo exportado por este painel, inclusive depois de editado no Excel (por exemplo, com novas linhas no caderno), e também o CSV baixado no caderno de aplicações. Linhas com valores inválidos são ignoradas e contadas no aviso.</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="tag">03 · Histórico de cálculos</div>
+    <h3>Cálculos salvos</h3>
+    <p class="note">Use <strong>Recuperar</strong> para reabrir o cálculo no módulo de origem, com as mesmas entradas.</p>
+    <div class="tw" id="h-tab"></div>
+    <div class="actions"><button class="btn" type="button" id="h-wipe">Limpar histórico</button></div>
+  </div>
+</section>
+
+</main>
+</div>
+<footer>Ethrel no Cravo · Protótipo de apoio à pesquisa de campo do grupo interinstitucional do cravo-da-índia. Não é recomendação técnica: nada substitui o rótulo, o receituário agronômico e o laudo de profissional habilitado.</footer>
+<div class="tip" id="tip" role="presentation"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+/* Ethrel no Cravo · Painel gerencial — lógica
+   Tudo roda no navegador, sem bibliotecas externas. */
+'use strict';
+
+/* ================= utilidades ================= */
+const $ = id => document.getElementById(id);
+const NF = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 });
+const fmt = (n, d = 2) => {
+  if (n === null || n === undefined || !Number.isFinite(n)) return '—';
+  if (n !== 0 && Math.abs(n) < 0.01) return n.toExponential(1).replace('.', ',');
+  return new Intl.NumberFormat('pt-BR', { maximumFractionDigits: d }).format(n);
+};
+const pct = (n, d = 1) => fmt(n, d) + '%';
+function num(v) {
+  const s = String(v ?? '').trim().replace(/\s/g, '');
+  if (s === '') return null;
+  if (!/^-?(?:\d{1,3}(?:\.\d{3})+|\d+)?(?:,\d+)?$|^-?\d*\.?\d+$/.test(s)) return NaN;
+  // aceita 1.234,5 · 1234,5 · 1234.5
+  const t = s.includes(',') ? s.replace(/\./g, '').replace(',', '.') : s;
+  return Number(t);
+}
+const val = id => num($(id).value);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('ethrel_' + k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('ethrel_' + k, JSON.stringify(v)); } catch { /* sem armazenamento */ } }
+};
+function check(ok, msg) { if (!ok) throw new Error(msg); }
+function showErr(id, e) { const el = $(id); if (!e) { el.hidden = true; return; } el.textContent = e.message || e; el.hidden = false; }
+function csvDownload(name, rows) {
+  const csv = '﻿' + rows.map(r => r.map(v => {
+    let s = typeof v === 'number' ? String(v).replace('.', ',') : String(v ?? '');
+    if (/[;"\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }).join(';')).join('\r\n');
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+}
+const COL = { copa: '#257de0', solo: '#f47230', deriva: '#00b894' };
+const addDays = (iso, d) => { const t = new Date(iso + 'T12:00:00'); t.setDate(t.getDate() + d); return t; };
+const fdate = d => d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+/* ================= tooltip ================= */
+const tip = $('tip');
+function showTip(html, ev) {
+  tip.innerHTML = html; tip.classList.add('on');
+  const x = ev.clientX, y = ev.clientY, w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.min(window.innerWidth - w - 8, x + 14) + 'px';
+  tip.style.top = (y - h - 12 < 4 ? y + 16 : y - h - 12) + 'px';
+}
+const hideTip = () => tip.classList.remove('on');
+function bindTips(root) {
+  root.querySelectorAll('[data-tip]').forEach(el => {
+    el.addEventListener('mousemove', e => showTip(el.dataset.tip, e));
+    el.addEventListener('mouseleave', hideTip);
+    el.addEventListener('touchstart', e => showTip(el.dataset.tip, e.touches[0]), { passive: true });
+  });
+}
+document.addEventListener('scroll', hideTip, { passive: true });
+
+/* ================= gráficos em SVG ================= */
+const cw0 = el => { const w = el.clientWidth; return w > 0 ? Math.max(300, w) : 640; };
+const remember = (el, f) => { el._redraw = f; el.classList.add('chart'); };
+function rr(x, y, w, h, r, fill, tipHtml) {
+  // retângulo com cantos arredondados de 4px
+  const rad = Math.max(0, Math.min(r, w / 2, h / 2));
+  return `<rect x="${x}" y="${y}" width="${Math.max(0, w)}" height="${Math.max(0, h)}" rx="${rad}" fill="${fill}"${tipHtml ? ` data-tip="${esc(tipHtml)}"` : ''}/>`;
+}
+
+/* barras empilhadas 100% horizontais */
+function stack100(el, rows) {
+  remember(el, () => stack100(el, rows));
+  const W = cw0(el), lab = rows.some(r => r.name) ? 170 : 0, bh = 26, gap = 14, top = 6;
+  const H = top + rows.length * (bh + gap) + 20;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Distribuição da calda">`;
+  const x0 = lab, cw = W - lab - 8;
+  [0, 25, 50, 75, 100].forEach(t => {
+    const x = x0 + cw * t / 100;
+    s += `<line class="grid" x1="${x}" x2="${x}" y1="${top - 2}" y2="${H - 18}"/><text x="${x}" y="${H - 4}" text-anchor="middle">${t}%</text>`;
+  });
+  rows.forEach((r, i) => {
+    const y = top + i * (bh + gap);
+    if (lab) s += `<text x="${lab - 10}" y="${y + bh / 2 + 4}" text-anchor="end" style="fill:#17282b;font-weight:600">${esc(r.name.length > 24 ? r.name.slice(0, 23) + '…' : r.name)}</text>`;
+    let x = x0;
+    r.parts.forEach(p => {
+      const w = cw * p.v / 100;
+      if (w > 0.4) {
+        s += rr(x + 1, y, w - 2, bh, 4, p.color, `<b>${esc(r.name || 'Resultado')}</b><br>${esc(p.label)}: ${pct(p.v)}${p.extra ? '<br>' + esc(p.extra) : ''}`);
+        if (w > 44) s += `<text x="${x + w / 2}" y="${y + bh / 2 + 4}" text-anchor="middle" style="fill:#fff;font-weight:700;pointer-events:none">${fmt(p.v, 0)}%</text>`;
+      }
+      x += w;
+    });
+  });
+  el.innerHTML = s + '</svg>'; bindTips(el);
+}
+
+/* barras horizontais com linha de referência */
+function barsH(el, items, ref) {
+  remember(el, () => barsH(el, items, ref));
+  const W = cw0(el), lab = 150, bh = 24, gap = 12, top = 18;
+  const max = Math.max(ref || 0, ...items.map(i => i.v)) * 1.12 || 1;
+  const H = top + items.length * (bh + gap) + 18, cw = W - lab - 50;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Dose em relação à referência">`;
+  const ticks = niceTicks(0, max, 5);
+  ticks.forEach(t => { const x = lab + cw * t / max; s += `<line class="grid" x1="${x}" x2="${x}" y1="${top - 4}" y2="${H - 18}"/><text x="${x}" y="${H - 4}" text-anchor="middle">${fmt(t, 0)}%</text>`; });
+  items.forEach((it, i) => {
+    const y = top + i * (bh + gap), w = cw * it.v / max;
+    s += `<text x="${lab - 10}" y="${y + bh / 2 + 4}" text-anchor="end" style="fill:#17282b;font-weight:600">${esc(it.label)}</text>`;
+    s += rr(lab, y, w, bh, 4, it.color, `<b>${esc(it.label)}</b><br>${pct(it.v, 0)} da referência${it.extra ? '<br>' + esc(it.extra) : ''}`);
+    s += `<text x="${lab + w + 6}" y="${y + bh / 2 + 4}" style="fill:#17282b;font-weight:700">${fmt(it.v, 0)}%</text>`;
+  });
+  if (ref) { const x = lab + cw * ref / max; s += `<line x1="${x}" x2="${x}" y1="${top - 10}" y2="${H - 18}" stroke="#17282b" stroke-width="2" stroke-dasharray="5 4"/><text x="${x}" y="${top - 8}" text-anchor="middle" style="fill:#17282b;font-weight:700;font-size:11px">referência</text>`; }
+  el.innerHTML = s + '</svg>'; bindTips(el);
+}
+
+function niceTicks(min, max, n) {
+  const span = max - min || 1, step0 = span / n, mag = 10 ** Math.floor(Math.log10(step0));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= step0) || step0;
+  const out = []; for (let t = Math.ceil(min / step) * step; t <= max + 1e-9; t += step) out.push(+t.toFixed(10));
+  return out;
+}
+
+/* linhas com cursor (crosshair) */
+function lineChart(el, series, o) {
+  remember(el, () => lineChart(el, series, o));
+  const W = cw0(el), H = 300, L = 48, R = 16, T = 14, B = 40;
+  const xs = series[0].pts.map(p => p[0]);
+  const xmin = Math.min(...xs), xmax = Math.max(...xs);
+  const ymax = o.ymax ?? Math.max(...series.flatMap(s => s.pts.map(p => p[1]))) * 1.1;
+  const X = x => L + (W - L - R) * (x - xmin) / (xmax - xmin || 1), Y = y => H - B - (H - T - B) * y / ymax;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria || 'Gráfico de linhas')}">`;
+  niceTicks(0, ymax, 5).forEach(t => s += `<line class="grid" x1="${L}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}"/><text x="${L - 8}" y="${Y(t) + 4}" text-anchor="end">${fmt(t, 0)}${o.ysuf || ''}</text>`);
+  xs.forEach(x => s += `<text x="${X(x)}" y="${H - B + 18}" text-anchor="middle">${x}</text>`);
+  s += `<line class="axis" x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}"/>`;
+  s += `<text x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle" style="font-weight:600">${esc(o.xlab || '')}</text>`;
+  series.forEach(se => {
+    s += `<path d="${se.pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="${se.color}" stroke-width="2.2" stroke-linejoin="round"/>`;
+    const lp = se.pts[se.pts.length - 1];
+    if (o.endLabels) s += `<text x="${X(lp[0]) - 4}" y="${Y(lp[1]) - 8}" text-anchor="end" style="fill:#17282b;font-weight:700">${esc(se.name)}</text>`;
+  });
+  if (o.marker) s += `<circle cx="${X(o.marker.x)}" cy="${Y(o.marker.y)}" r="6" fill="#17282b" stroke="#fff" stroke-width="2"/><text x="${X(o.marker.x) + 9}" y="${Y(o.marker.y) + 16}" style="fill:#17282b;font-weight:800">${esc(o.marker.label)}</text>`;
+  s += `<line id="xh" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="#17282b" stroke-opacity=".35" stroke-dasharray="3 3" visibility="hidden"/>`;
+  s += `<rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent" class="hit"/>`;
+  el.innerHTML = s + '</svg>';
+  const svg = el.querySelector('svg'), hit = svg.querySelector('.hit'), xh = svg.querySelector('#xh');
+  const move = ev => {
+    const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+    const loc = pt.matrixTransform(svg.getScreenCTM().inverse());
+    let best = xs[0]; xs.forEach(x => { if (Math.abs(X(x) - loc.x) < Math.abs(X(best) - loc.x)) best = x; });
+    xh.setAttribute('x1', X(best)); xh.setAttribute('x2', X(best)); xh.setAttribute('visibility', 'visible');
+    showTip(`<b>${esc(o.xname || '')} ${best}</b><br>` + series.map(se => `<span style="color:${se.color}">●</span> ${esc(se.name)}: ${fmt(se.pts.find(p => p[0] === best)[1], 1)}${o.ysuf || ''}`).join('<br>'), ev);
+  };
+  hit.addEventListener('mousemove', move);
+  hit.addEventListener('touchmove', e => move(e.touches[0]), { passive: true });
+  hit.addEventListener('mouseleave', () => { xh.setAttribute('visibility', 'hidden'); hideTip(); });
+}
+
+/* barras agrupadas verticais */
+function groupBars(el, cats, series, o = {}) {
+  remember(el, () => groupBars(el, cats, series, o));
+  const W = cw0(el), H = 290, L = 44, R = 10, T = 14, B = 64;
+  const ymax = o.ymax || Math.max(10, ...series.flatMap(s => s.v.filter(Number.isFinite))) * 1.12;
+  const Y = y => H - B - (H - T - B) * y / ymax;
+  const gw = (W - L - R) / Math.max(1, cats.length), bw = Math.min(26, (gw - 14) / series.length);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria || 'Barras agrupadas')}">`;
+  niceTicks(0, ymax, 5).forEach(t => s += `<line class="grid" x1="${L}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}"/><text x="${L - 6}" y="${Y(t) + 4}" text-anchor="end">${fmt(t, 0)}%</text>`);
+  cats.forEach((c, i) => {
+    const gx = L + i * gw + (gw - bw * series.length - 2 * (series.length - 1)) / 2;
+    series.forEach((se, j) => {
+      const v = se.v[i]; if (!Number.isFinite(v)) return;
+      s += rr(gx + j * (bw + 2), Y(v), bw, H - B - Y(v), 4, se.color, `<b>${esc(c)}</b><br>${esc(se.name)}: ${pct(v)}`);
+    });
+    const words = c.split(' · ');
+    words.forEach((w, k) => s += `<text x="${L + i * gw + gw / 2}" y="${H - B + 16 + k * 14}" text-anchor="middle" style="font-size:11px">${esc(w.length > 16 ? w.slice(0, 15) + '…' : w)}</text>`);
+  });
+  s += `<line class="axis" x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}"/>`;
+  el.innerHTML = s + '</svg>'; bindTips(el);
+}
+
+/* dispersão */
+function scatter(el, pts, o) {
+  remember(el, () => scatter(el, pts, o));
+  const W = cw0(el), H = 280, L = 50, R = 20, T = 14, B = 42;
+  if (!pts.length) { el.innerHTML = '<p class="note">Sem talhões com dose e mortalidade anotadas.</p>'; return; }
+  const xmax = Math.max(...pts.map(p => p.x)) * 1.15, ymax = Math.max(1, ...pts.map(p => p.y)) * 1.2;
+  const xmin = Math.min(0, ...pts.map(p => p.x));
+  const X = x => L + (W - L - R) * (x - xmin) / (xmax - xmin), Y = y => H - B - (H - T - B) * y / ymax;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Dose média por mortalidade, por talhão">`;
+  niceTicks(0, ymax, 4).forEach(t => s += `<line class="grid" x1="${L}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}"/><text x="${L - 6}" y="${Y(t) + 4}" text-anchor="end">${fmt(t, 1)}</text>`);
+  niceTicks(xmin, xmax, 6).forEach(t => s += `<text x="${X(t)}" y="${H - B + 16}" text-anchor="middle">${fmt(t, 0)}%</text>`);
+  if (100 <= xmax) s += `<line x1="${X(100)}" x2="${X(100)}" y1="${T}" y2="${H - B}" stroke="#17282b" stroke-dasharray="5 4" stroke-opacity=".6"/><text x="${X(100) + 4}" y="${T + 10}" style="font-size:11px;fill:#17282b">referência</text>`;
+  s += `<line class="axis" x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}"/>`;
+  s += `<text x="${(L + W) / 2}" y="${H - 4}" text-anchor="middle" style="font-weight:600">${esc(o.xlab)}</text>`;
+  s += `<text transform="translate(12 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle" style="font-weight:600">${esc(o.ylab)}</text>`;
+  const placed = [];
+  pts.forEach(p => {
+    const px = X(p.x), py = Y(p.y);
+    const clash = placed.filter(q => Math.abs(q[0] - px) < 70 && Math.abs(q[1] - py) < 14).length;
+    placed.push([px, py]);
+    const left = px > W - 150;
+    const ly = py + 4 + clash * 15;
+    s += `<text x="${left ? px - 11 : px + 11}" y="${ly}" text-anchor="${left ? 'end' : 'start'}" style="fill:#17282b;font-weight:600;font-size:11px">${esc(p.name)}</text>`;
+  });
+  pts.forEach(p => {
+    s += `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="8" fill="${p.color}" stroke="#fff" stroke-width="2" data-tip="${esc(`<b>${esc(p.name)}</b><br>Dose média: ${pct(p.x, 0)} da referência<br>Mortas: ${fmt(p.y, 1)} por 100 plantas<br>${p.n} aplicação(ões)`)}"/>`;
+  });
+  el.innerHTML = s + '</svg>'; bindTips(el);
+}
+
+/* ================= navegação ================= */
+const VIEWS = ['geral', 'solo', 'dose', 'ph', 'seringas', 'bicos', 'caderno', 'ensaios', 'base', 'dados'];
+function route() {
+  const id = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'geral';
+  VIEWS.forEach(v => $('v-' + v).classList.toggle('on', v === id));
+  document.querySelectorAll('nav.side a:not(.lnk)').forEach(a => { if (a.getAttribute('href') === '#' + id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  if (id === 'geral') renderOverview();
+  if (id === 'dados') renderXKpis();
+  requestAnimationFrame(redrawVisible);
+  hideTip();
+  window.scrollTo({ top: 0 });
+}
+window.addEventListener('hashchange', route);
+function redrawVisible() { document.querySelectorAll('section.view.on .chart').forEach(c => c._redraw && c._redraw()); }
+let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(redrawVisible, 150); });
+
+/* ================= estado gerencial ================= */
+const last = store.get('last', {});
+const saveLast = (k, v) => { last[k] = v; store.set('last', last); };
+
+/* ================= MÓDULO 1 · PERDA AO SOLO ================= */
+const soloMode = () => document.querySelector('input[name="solo-mode"]:checked').value;
+function soloSwitch() { const col = soloMode() === 'col'; $('s-col').hidden = !col; $('s-cen').hidden = col; soloWipe(); }
+document.querySelectorAll('input[name="solo-mode"]').forEach(r => r.addEventListener('change', soloSwitch));
+let soloActive = null;
+function soloWipe() { soloActive = null; $('s-out').hidden = true; $('s-empty').hidden = false; $('s-save').disabled = $('s-csv').disabled = true; showErr('s-err'); }
+
+function etefomConc(dml, base, conc) {
+  const any = [dml, base, conc].some(v => v !== null);
+  if (!any) return null;
+  check([dml, base, conc].every(v => Number.isFinite(v) && v > 0), 'Para calcular o etefom, informe a dose (mL), a água (L) e o etefom no produto (g/L), todos maiores que zero. Ou deixe os três em branco.');
+  return dml / 1000 / base * conc; // g de etefom por L de calda
+}
+
+function soloCalc(x) {
+  check(Number.isFinite(x.vol) && x.vol > 0, 'Informe o volume de calda pulverizado, maior que zero.');
+  check(x.pl === null || (Number.isFinite(x.pl) && x.pl > 0), 'O número de plantas, se informado, deve ser maior que zero.');
+  const g = etefomConc(x.dml, x.dbase, x.conc);
+  let solo, der, extra = {};
+  if (x.mode === 'cen') {
+    check(Number.isFinite(x.psolo) && x.psolo >= 0 && x.psolo <= 100, 'Informe a parcela que chega ao solo, entre 0 e 100%.');
+    der = x.pder ?? 0; check(Number.isFinite(der) && der >= 0, 'A deriva deve ser um percentual de 0 a 100.');
+    solo = x.psolo;
+  } else {
+    check(Number.isFinite(x.trc) && x.trc > 0, 'Informe a concentração do traçador na calda (mg/L), maior que zero.');
+    for (const [i, z] of [[1, 'sob a copa'], [2, 'fora da copa']]) {
+      check(Number.isFinite(x['a' + i]) && x['a' + i] >= 0, `Informe a área ${z}, inclusive se for zero.`);
+      if (x['a' + i] > 0) check(Number.isFinite(x['d' + i]) && x['d' + i] >= 0, `Informe a deposição média ${z}. Sem medida, não use zero.`);
+      else check(x['d' + i] === null || x['d' + i] === 0, `Sem área ${z}, deixe a deposição em branco.`);
+    }
+    check(x.a1 + x.a2 > 0, 'Ao menos uma zona precisa ter área maior que zero.');
+    const m1 = x.a1 * (x.d1 ?? 0), m2 = x.a2 * (x.d2 ?? 0), app = x.vol * x.trc;
+    solo = (m1 + m2) / app * 100;
+    check(solo <= 100 + 1e-9, 'A massa de traçador no solo supera a pulverizada. Revise unidades, áreas e concentração.');
+    der = x.pder2 ?? 0; check(Number.isFinite(der) && der >= 0, 'A deriva deve ser um percentual de 0 a 100.');
+    extra = { m1, m2, app };
+  }
+  check(solo + der <= 100 + 1e-9, 'Solo e deriva somados passam de 100%. Revise os percentuais.');
+  const copa = Math.max(0, 100 - solo - der);
+  const L = p => x.vol * p / 100;
+  return { solo, der, copa, Ls: L(solo), Ld: L(der), Lc: L(copa), g, gApp: g === null ? null : g * x.vol, gSolo: g === null ? null : g * L(solo), ...extra };
+}
+
+function soloRead() {
+  const x = { mode: soloMode() };
+  [['vol', 's-vol'], ['pl', 's-pl'], ['dml', 's-dml'], ['dbase', 's-dbase'], ['conc', 's-conc'], ['psolo', 's-psolo'], ['pder', 's-pder'], ['trc', 's-trc'], ['a1', 's-a1'], ['a2', 's-a2'], ['d1', 's-d1'], ['d2', 's-d2'], ['pder2', 's-pder2']].forEach(([k, id]) => x[k] = val(id));
+  return x;
+}
+
+$('f-solo').addEventListener('submit', e => {
+  e.preventDefault(); soloWipe();
+  try {
+    const x = soloRead(), r = soloCalc(x), ex = !$('s-exnote').hidden;
+    soloActive = { x, r, ex };
+    $('s-k1').textContent = pct(r.solo);
+    $('s-k1h').textContent = `${fmt(r.Ls)} L de ${fmt(x.vol)} L de calda`;
+    $('s-k2').textContent = r.gSolo === null ? '—' : fmt(r.gSolo) + ' g';
+    $('s-k2h').textContent = r.gSolo === null ? 'Informe dose e produto para converter' : (x.pl ? `${fmt(r.gSolo / x.pl * 1000, 1)} mg por planta` : `de ${fmt(r.gApp)} g aplicados`);
+    stack100($('s-chart'), [{ name: '', parts: [
+      { label: 'Fica na copa ou não contabilizado', v: r.copa, color: COL.copa, extra: fmt(r.Lc) + ' L' },
+      { label: 'Chega ao solo', v: r.solo, color: COL.solo, extra: fmt(r.Ls) + ' L' },
+      { label: 'Deriva', v: r.der, color: COL.deriva, extra: fmt(r.Ld) + ' L' }] }]);
+    const rows = [
+      [COL.solo, 'Calda no solo', fmt(r.Ls) + ' L'], [COL.deriva, 'Calda em deriva', fmt(r.Ld) + ' L'], [COL.copa, 'Fica na copa ou não contabilizado', fmt(r.Lc) + ' L']];
+    if (r.g !== null) rows.push(['', 'Etefom na calda', fmt(r.g * 1000, 0) + ' mg/L'], ['', 'Etefom pulverizado', fmt(r.gApp) + ' g'], ['', 'Etefom no solo', fmt(r.gSolo) + ' g']);
+    if (x.mode === 'col') rows.push(['', 'Traçador sob a copa', fmt(r.m1) + ' mg'], ['', 'Traçador fora da copa', fmt(r.m2) + ' mg'], ['', 'Traçador pulverizado', fmt(r.app) + ' mg']);
+    $('s-metrics').innerHTML = rows.map(([c, l, v]) => `<div class="metric"><span>${c ? `<i class="sw" style="background:${c}"></i>` : ''}${l}</span><strong>${v}</strong></div>`).join('');
+    // leitura crítica
+    const pre = ex ? 'Exemplo fictício. ' : '';
+    let msg;
+    if (x.mode === 'cen') msg = `<div class="callout info"><strong>Leitura do cenário.</strong> ${pre}Assumir ${pct(r.solo)} de chegada ao solo em ${fmt(x.vol)} L equivale a ${fmt(r.Ls)} L. Cada ponto percentual muda a estimativa em ${fmt(x.vol / 100)} L${r.g !== null ? ` e ${fmt(r.g * x.vol / 100)} g de etefom` : ''}. O percentual foi informado, não medido: para estimar, use o modo coletores.</div>`;
+    else {
+      const z = x.a1 > 0 && x.a2 > 0 ? ` A deposição por m² foi maior ${x.d1 >= x.d2 ? 'sob' : 'fora da'} copa; considerando as áreas, a maior massa ficou ${r.m1 >= r.m2 ? 'sob' : 'fora da'} copa.` : '';
+      msg = `<div class="callout info"><strong>Leitura da parcela.</strong> ${pre}Os coletores indicam ${pct(r.solo)} da calda no solo.${z} O resultado é do traçador: supõe-se que ele acompanha o etefom.</div>`;
+    }
+    msg += `<div class="callout warn"><strong>Não é absorção.</strong> Os ${pct(r.copa)} que não chegaram ao solo nem derivaram incluem o que secou na folha, caiu no sombrite ou evaporou. Chegar ao solo também não separa escorrimento da copa de gotas que caíram direto.</div>`;
+    if (r.solo >= 50) msg += `<div class="callout bad"><strong>Metade ou mais no solo.</strong> Compatível com o relato do professor de que a maior parte escorre. Compare bicos e volumes no módulo 5 antes de mexer na dose.</div>`;
+    $('s-review').innerHTML = msg;
+    $('s-out').hidden = false; $('s-empty').hidden = true; $('s-save').disabled = $('s-csv').disabled = false; redrawVisible();
+    saveLast('solo', { pct: r.solo, g: r.gSolo, ex, mode: x.mode });
+    addHist('solo', ex, { solo_pct: round(r.solo), deriva_pct: round(r.der), copa_ou_nao_contabilizado_pct: round(r.copa), calda_solo_L: round(r.Ls), calda_deriva_L: round(r.Ld), etefom_calda_mg_L: r.g === null ? null : round(r.g * 1000), etefom_pulverizado_g: r.gApp === null ? null : round(r.gApp), etefom_solo_g: r.gSolo === null ? null : round(r.gSolo) });
+  } catch (err) { showErr('s-err', err); }
+});
+$('f-solo').addEventListener('input', () => { if (soloActive) soloWipe(); });
+$('s-clear').addEventListener('click', () => { $('f-solo').reset(); $('s-exnote').hidden = true; soloSwitch(); });
+$('s-ex').addEventListener('click', () => {
+  const base = { 's-vol': 100, 's-pl': 50, 's-dml': 70, 's-dbase': 20, 's-conc': 240 };
+  const m = soloMode() === 'cen' ? { 's-psolo': 55, 's-pder': 10 } : { 's-trc': 200, 's-a1': 300, 's-a2': 700, 's-d1': 20, 's-d2': 4, 's-pder2': 8 };
+  ['s-psolo', 's-pder', 's-trc', 's-a1', 's-a2', 's-d1', 's-d2', 's-pder2'].forEach(id => $(id).value = '');
+  Object.entries({ ...base, ...m }).forEach(([k, v]) => $(k).value = String(v).replace('.', ','));
+  soloWipe(); $('s-exnote').hidden = false;
+});
+$('s-csv').addEventListener('click', () => {
+  if (!soloActive) return; const { x, r, ex } = soloActive;
+  const rows = [['campo', 'valor'], ['versao_app', '2.0'], ['modo', x.mode === 'col' ? 'coletores' : 'cenário'], ['base', ex ? 'exemplo fictício' : 'dados do usuário'],
+    ['volume_calda_L', x.vol], ['plantas', x.pl], ['dose_mL', x.dml], ['agua_L', x.dbase], ['etefom_produto_g_L', x.conc],
+    ['solo_pct', r.solo], ['deriva_pct', r.der], ['copa_ou_nao_contabilizado_pct', r.copa], ['calda_solo_L', r.Ls], ['etefom_pulverizado_g', r.gApp], ['etefom_solo_g', r.gSolo]];
+  if (x.mode === 'col') rows.push(['tracador_mg_L', x.trc], ['area_sob_m2', x.a1], ['area_fora_m2', x.a2], ['dep_sob_mg_m2', x.d1], ['dep_fora_mg_m2', x.d2], ['massa_sob_mg', r.m1], ['massa_fora_mg', r.m2]);
+  csvDownload('ethrel-perda-ao-solo.csv', rows);
+});
+
+/* comparação de cenários */
+const CMP_EX = [
+  { name: 'Ex.: lança, cone cheio, 70 mL/20 L', solo: 58, der: 8, ex: true },
+  { name: 'Ex.: lança, leque, volume menor', solo: 32, der: 6, ex: true },
+  { name: 'Ex.: atomizador, cone vazio, vento', solo: 20, der: 34, ex: true }];
+let cmp = store.get('cmp', CMP_EX);
+function renderCmp() {
+  if (!cmp.length) { $('s-cmp').innerHTML = '<p class="note">Nenhum cenário guardado.</p>'; $('s-cmptab').innerHTML = ''; return; }
+  stack100($('s-cmp'), cmp.map(c => ({ name: c.name, parts: [
+    { label: 'Fica na copa ou não contabilizado', v: Math.max(0, 100 - c.solo - c.der), color: COL.copa },
+    { label: 'Chega ao solo', v: c.solo, color: COL.solo }, { label: 'Deriva', v: c.der, color: COL.deriva }] })));
+  $('s-cmptab').innerHTML = `<table><thead><tr><th>Nome</th><th class="n">Solo</th><th class="n">Deriva</th><th class="n">Copa ou não contab.</th><th></th></tr></thead><tbody>${cmp.map((c, i) => `<tr><td><input data-i="${i}" value="${esc(c.name)}" aria-label="Nome do cenário">${c.ex ? ' <span class="pill warn">exemplo</span>' : ''}</td><td class="n">${pct(c.solo)}</td><td class="n">${pct(c.der)}</td><td class="n">${pct(Math.max(0, 100 - c.solo - c.der))}</td><td><button class="btn sm" data-del="${i}">Remover</button></td></tr>`).join('')}</tbody></table>`;
+  $('s-cmptab').querySelectorAll('input[data-i]').forEach(inp => inp.addEventListener('change', () => { cmp[+inp.dataset.i].name = inp.value.trim() || 'Sem nome'; store.set('cmp', cmp); renderCmp(); }));
+  $('s-cmptab').querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => { cmp.splice(+b.dataset.del, 1); store.set('cmp', cmp); renderCmp(); }));
+}
+$('s-save').addEventListener('click', () => {
+  if (!soloActive) return; const { x, r, ex } = soloActive;
+  cmp.push({ name: `${ex ? 'Ex.: ' : ''}${x.mode === 'col' ? 'Coletores' : 'Cenário'} ${cmp.length + 1}`, solo: r.solo, der: r.der, ex });
+  store.set('cmp', cmp); renderCmp();
+});
+
+/* ================= MÓDULO 2 · DOSE ================= */
+let doseState = null;
+$('f-dose').addEventListener('submit', e => {
+  e.preventDefault(); showErr('d-err');
+  try {
+    const conc = val('d-conc'), vpl = val('d-vpl'), np = val('d-np'), preco = val('d-preco'), tq = val('d-tq');
+    check(Number.isFinite(conc) && conc > 0, 'Informe o etefom no produto (g/L).');
+    check(Number.isFinite(vpl) && vpl > 0, 'Informe a calda por planta (L).');
+    check(Number.isFinite(np) && np > 0, 'Informe as plantas no talhão.');
+    const dz = (a, b, nome, req) => {
+      const m = val(a), l = val(b);
+      if (!req && m === null && l === null) return null;
+      check(Number.isFinite(m) && m > 0 && Number.isFinite(l) && l > 0, `Informe a dose ${nome} em mL e a água em L, maiores que zero.`);
+      return m / l; // mL de produto por L de calda
+    };
+    const ref = dz('d-ref', 'd-refb', 'de referência', true);
+    const acts = [['Referência', ref, '#6b7f7a'], ['Proprietário', dz('d-p1', 'd-p1b', 'do proprietário'), '#c2185b'], ['Meeiro/terceiro', dz('d-p2', 'd-p2b', 'do meeiro'), '#6a4ce2']].filter(a => a[1] !== null);
+    check(acts.length > 1, 'Informe ao menos uma dose praticada (proprietário ou meeiro).');
+    const rows = acts.map(([n, mlL, c]) => {
+      const gL = mlL / 1000 * conc, prodL = mlL / 1000 * vpl * np;
+      return { n, mlL, c, rel: mlL / ref * 100, gPl: gL * vpl, prodL, custo: Number.isFinite(preco) && preco > 0 ? prodL * preco : null };
+    });
+    barsH($('d-chart'), rows.map(r => ({ label: r.n, v: r.rel, color: r.c, extra: `${fmt(r.mlL * 20, 0)} mL por 20 L` })), 100);
+    const st = rel => rel > 150 ? '<span class="pill bad">▲ muito acima</span>' : rel > 105 ? '<span class="pill warn">▲ acima</span>' : rel < 95 ? '<span class="pill info">▼ abaixo</span>' : '<span class="pill good">● na referência</span>';
+    $('d-tab').innerHTML = `<table><thead><tr><th>Aplicador</th><th class="n">mL/20 L</th><th class="n">Etefom/planta</th><th class="n">Produto no talhão</th>${rows[0].custo !== null ? '<th class="n">Custo</th>' : ''}<th>Situação</th></tr></thead><tbody>${rows.map(r => `<tr><td><i class="sw" style="background:${r.c}"></i>${r.n}</td><td class="n">${fmt(r.mlL * 20, 1)}</td><td class="n">${fmt(r.gPl, 2)} g</td><td class="n">${fmt(r.prodL, 2)} L</td>${r.custo !== null ? `<td class="n">R$ ${fmt(r.custo, 2)}</td>` : ''}<td>${r.n === 'Referência' ? '<span class="pill neu">base</span>' : st(r.rel)}</td></tr>`).join('')}</tbody></table>`;
+    const worst = rows.slice(1).reduce((a, b) => b.rel > a.rel ? b : a);
+    const extraL = worst.prodL - rows[0].prodL;
+    $('d-alert').innerHTML = worst.rel > 105
+      ? `<div class="callout bad"><strong>${worst.n}: ${pct(worst.rel, 0)} da referência.</strong> No talhão, isso é ${fmt(extraL, 2)} L de produto a mais por aplicação${worst.custo !== null ? ` (R$ ${fmt(extraL * preco, 2)})` : ''}. O professor associa esse excesso a amarelecimento e queda de folhas; o e-book trata o efeito sobre a mortalidade como hipótese a testar.</div>`
+      : `<div class="callout good"><strong>Doses praticadas próximas da referência.</strong> Mantenha o registro por talhão no caderno.</div>`;
+    $('d-out').hidden = false; $('d-empty').hidden = true; redrawVisible();
+    saveLast('dose', { max: worst.rel, who: worst.n, ex: !$('d-exnote').hidden });
+    const resD = {}; rows.forEach(r => { const k = { 'Referência': 'referencia', 'Proprietário': 'proprietario', 'Meeiro/terceiro': 'meeiro' }[r.n]; resD[k + '_pct_referencia'] = round(r.rel, 2); resD[k + '_g_etefom_planta'] = round(r.gPl); resD[k + '_produto_talhao_L'] = round(r.prodL); if (r.custo !== null) resD[k + '_custo_R'] = round(r.custo, 2); });
+    addHist('dose', !$('d-exnote').hidden, resD);
+    // plano de redução
+    if (Number.isFinite(tq) && tq > 0) {
+      const lv = [[100, 'Testemunha: dose de referência'], [75, 'Redução para 75%'], [50, 'Redução para 50%']];
+      const prat = rows.slice(1).map(r => [r.rel, 'Prática atual: ' + r.n.toLowerCase()]);
+      $('d-plantab').innerHTML = `<table><thead><tr><th>Tratamento</th><th class="n">% da referência</th><th class="n">mL por tanque de ${fmt(tq)} L</th><th class="n">Etefom/planta</th><th>O que medir</th></tr></thead><tbody>${[...lv, ...prat].map(([p, n]) => `<tr><td>${n}</td><td class="n">${fmt(p, 0)}%</td><td class="n">${fmt(ref * p / 100 * tq, 1)}</td><td class="n">${fmt(ref * p / 100 / 1000 * conc * vpl, 2)} g</td><td>Queda de botões em 3–5 dias, folhas caídas e amarelas, calda no solo</td></tr>`).join('')}</tbody></table>`;
+      $('d-plan').hidden = false;
+    } else $('d-plan').hidden = true;
+  } catch (err) { showErr('d-err', err); }
+});
+$('d-ex').addEventListener('click', () => {
+  Object.entries({ 'd-conc': 240, 'd-vpl': 2, 'd-np': 500, 'd-preco': '', 'd-ref': 40, 'd-refb': 20, 'd-p1': 70, 'd-p1b': 20, 'd-p2': 100, 'd-p2b': 20, 'd-tq': 20 }).forEach(([k, v]) => $(k).value = v);
+  $('d-exnote').hidden = false;
+});
+$('d-clear').addEventListener('click', () => { $('f-dose').reset(); $('d-exnote').hidden = true; $('d-out').hidden = true; $('d-empty').hidden = false; $('d-plan').hidden = true; });
+
+/* ================= MÓDULO 3 · pH ================= */
+function renderPh() {
+  const p = Number($('ph').value);
+  $('ph-val').textContent = fmt(p, 1);
+  $('ph-needle').style.left = ((p - 1) / 7 * 100) + '%';
+  let h;
+  if (p < 3.5) h = `<div class="callout good"><strong>Faixa ácida: etileno retido na molécula.</strong> O etefom tende a permanecer estável na calda. Na seringa, a acidez aumenta o halo de tecido morto ao redor do furo.</div>`;
+  else if (p <= 4.5) h = `<div class="callout warn"><strong>Faixa de transição, perto do limiar de cerca de pH 4.</strong> A liberação de etileno começa a aumentar. Meça de novo pouco antes de aplicar e anote o tempo da calda no tanque.</div>`;
+  else h = `<div class="callout bad"><strong>Acima do limiar: liberação crescente de etileno.</strong> Parte do etileno pode se perder antes de chegar ao alvo. Na seringa o halo tende a ser menor, mas a molécula fica menos estável.</div>`;
+  $('ph-read').innerHTML = h;
+}
+$('ph').addEventListener('input', renderPh);
+function renderPhPlan() {
+  const n = num($('ph-n').value), s = num($('ph-s').value), d = $('ph-d').value;
+  if (!(n > 0 && s > 0)) { $('ph-plan').innerHTML = '<p class="err">Informe árvores e seringas maiores que zero.</p>'; return; }
+  const tot = 3 * n, furos = tot * s;
+  const open = d ? fdate(addDays(d, 30)) : '—';
+  $('ph-plan').innerHTML = `<div class="grid4 mt">
+    <div class="kpi" style="--k:var(--c-ph)"><div class="lab">Faixas de pH</div><div class="val">3</div><div class="hint">mais ácida, intermediária e menos ácida</div></div>
+    <div class="kpi" style="--k:var(--c-cad)"><div class="lab">Árvores</div><div class="val">${tot}</div><div class="hint">${n} por faixa</div></div>
+    <div class="kpi" style="--k:var(--c-ser)"><div class="lab">Furos abertos</div><div class="val">${furos}</div><div class="hint">cada um é uma ferida a acompanhar</div></div>
+    <div class="kpi" style="--k:var(--c-ens)"><div class="lab">Abrir e medir o halo</div><div class="val" style="font-size:1.3rem">${open}</div><div class="hint">30 dias após a injeção, ao paquímetro</div></div></div>
+    <p class="note mt">Desenho do e-book (cap. 15A): três faixas de pH em 15 árvores, furos abertos aos 30 dias e halo medido ao paquímetro. No plano de 90 dias, a injeção está em D+30 (23/12/2026) e a medida do halo em D+60 (22/01/2027). Anote o pH real de cada seringa, não só a faixa.</p>`;
+}
+['ph-n', 'ph-s', 'ph-d'].forEach(id => $(id).addEventListener('input', renderPhPlan));
+
+/* ================= MÓDULO 4 · SERINGAS ================= */
+const risk = (p, wounds) => 1 - Math.exp(wounds * Math.log1p(-p));
+function renderSer(record) {
+  showErr('r-err');
+  try {
+    const n = val('r-n'), s = val('r-s'), k = val('r-k'), p = val('r-p');
+    check(Number.isInteger(n) && n > 0, 'Informe o número de árvores (inteiro, maior que zero).');
+    check(Number.isInteger(s) && s > 0 && s <= 50, 'Informe seringas por árvore (1 a 50).');
+    check(Number.isInteger(k) && k > 0 && k <= 20, 'Informe passagens por safra (1 a 20).');
+    check(Number.isFinite(p) && p > 0 && p < 100, 'Informe um risco por furo entre 0 e 100%.');
+    const pr = p / 100, W = n * s * k, P = risk(pr, W) * 100;
+    const P2 = risk(pr, n * 2 * k) * 100, P3 = risk(pr, n * 3 * k) * 100;
+    $('r-out').innerHTML = `<div class="grid2" style="grid-template-columns:1fr 1fr;gap:10px">
+      <div class="kpi big" style="--k:var(--c-ser)"><div class="lab">Risco do talhão por safra</div><div class="val">${pct(P, 0)}</div><div class="hint">chance de ao menos uma infecção</div></div>
+      <div class="kpi big" style="--k:var(--c-solo)"><div class="lab">Feridas por safra</div><div class="val">${fmt(W, 0)}</div><div class="hint">${fmt(n, 0)} árvores × ${s} seringas × ${k} passagem(ns)</div></div></div>
+      <div class="metric"><span>Com 2 seringas (e-book)</span><strong>${pct(P2, 0)}</strong></div>
+      <div class="metric"><span>Com 3 seringas (áudio)</span><strong>${pct(P3, 0)}</strong></div>
+      <div class="metric"><span>Com ${s} seringas (sua entrada)</span><strong>${pct(P, 0)}</strong></div>`;
+    const ref = [[0.0001, '0,01% por furo', '#257de0'], [0.0005, '0,05% por furo', '#f47230'], [0.001, '0,1% por furo', '#00b894']];
+    const xs = [1, 2, 3, 4, 5, 6, 7, 8];
+    lineChart($('r-chart'), ref.map(([q, nm, c]) => ({ name: nm, color: c, pts: xs.map(x => [x, risk(q, n * x * k) * 100]) })),
+      { ymax: 100, ysuf: '%', xlab: 'Seringas por árvore', xname: 'Seringas:', aria: 'Risco do talhão por número de seringas', endLabels: false,
+        marker: s <= 8 ? { x: s, y: P, label: 'você' } : null });
+    $('r-leg').innerHTML = ref.map(([, nm, c]) => `<span><i class="sw" style="background:${c}"></i>${nm}</span>`).join('') + '<span><i class="sw" style="background:#17282b;border-radius:50%"></i>Sua entrada</span>';
+    saveLast('ser', { P, s, n });
+    if (record) addHist('ser', record === 'ex', { risco_talhao_pct: round(P, 2), feridas_safra: W, risco_2_seringas_pct: round(P2, 2), risco_3_seringas_pct: round(P3, 2) });
+  } catch (err) { showErr('r-err', err); }
+}
+$('f-ser').addEventListener('submit', e => { e.preventDefault(); renderSer(true); });
+$('r-ex').addEventListener('click', () => { $('r-n').value = 500; $('r-s').value = 6; $('r-k').value = 1; $('r-p').value = '0,05'; renderSer('ex'); });
+function renderR3() {
+  const n = num($('r3-n').value), p = num($('r3-p').value);
+  if (!(n > 0) || !(p > 0)) { $('r3-out').innerHTML = '<p class="err">Informe valores maiores que zero.</p>'; return; }
+  const teto = 3 / n * 100, need = Math.ceil(3 / (p / 100));
+  $('r3-out').innerHTML = `<div class="metric"><span>Teto do risco com ${fmt(n, 0)} feridas sem infecção</span><strong>${pct(teto, 2)}</strong></div>
+    <div class="metric"><span>Feridas necessárias para descartar ${pct(p, 2)}</span><strong>${fmt(need, 0)}</strong></div>
+    <p class="note mt">Por isso o ensaio de ramos entrega o risco <strong>relativo</strong> entre condições (vedado × aberto, pH alto × baixo, com × sem etefom). O valor absoluto só vem do monitoramento de talhões reais (cap. 15A).</p>`;
+}
+['r3-n', 'r3-p'].forEach(id => $(id).addEventListener('input', renderR3));
+
+/* ================= MÓDULO 5 · BICOS ================= */
+const NOZ = [
+  { n: 'Cone cheio', tag: ['Prática atual', 'warn'], d: 'No café, o professor viu a calda bater só na saia da planta, sem penetrar. No vídeo do protocolo do tronco, a cerca de 1 m, formou névoa e deriva sem filme contínuo na casca (p. 163).', shape: 'full' },
+  { n: 'Cone vazio', tag: ['Sensível ao vento', 'bad'], d: 'Gotas muito finas e turbulência que sobe pela copa com atomizador; é o padrão para fungicida de contato no café. Para o cravo, o professor avalia que não serve por causa do vento.', shape: 'hollow' },
+  { n: 'Leque', tag: ['No fatorial do e-book', 'info'], d: 'Incluído no fatorial de bicos do e-book (leque 80015), proposto para o tronco. Pode entrar no teste da lança.', shape: 'fan' },
+  { n: 'Jato grosso', tag: ['No fatorial do e-book', 'info'], d: 'Terceira opção do fatorial do e-book (p. 335). Gota maior; avaliar cobertura e escorrimento contra os demais.', shape: 'coarse' }];
+function nozSvg(t) {
+  const c = '#00897b', d = '#7fd6c9';
+  if (t === 'full') return `<svg viewBox="0 0 120 64"><rect x="54" y="2" width="12" height="10" rx="2" fill="${c}"/><path d="M60 12 L22 62 H98 Z" fill="${d}" opacity=".8"/></svg>`;
+  if (t === 'hollow') return `<svg viewBox="0 0 120 64"><rect x="54" y="2" width="12" height="10" rx="2" fill="${c}"/><path d="M60 12 L22 62 H34 L60 22 L86 62 H98 Z" fill="${d}"/>${[30, 44, 76, 90].map(x => `<circle cx="${x}" cy="${40 + (x % 7)}" r="1.6" fill="${c}"/>`).join('')}</svg>`;
+  if (t === 'fan') return `<svg viewBox="0 0 120 64"><rect x="54" y="2" width="12" height="10" rx="2" fill="${c}"/><path d="M60 12 L8 56 Q60 66 112 56 Z" fill="${d}" opacity=".8"/></svg>`;
+  return `<svg viewBox="0 0 120 64"><rect x="54" y="2" width="12" height="10" rx="2" fill="${c}"/><path d="M60 12 L44 62 H76 Z" fill="${d}"/>${[52, 60, 68].map((x, i) => `<circle cx="${x}" cy="${34 + i * 9}" r="3.4" fill="${c}"/>`).join('')}</svg>`;
+}
+$('noz').innerHTML = NOZ.map(z => `<div class="noz">${nozSvg(z.shape)}<span class="pill ${z.tag[1]}">${z.tag[0]}</span><h4>${z.n}</h4><p>${z.d}</p></div>`).join('');
+
+let fat = store.get('fat', null);
+function fatBuild() {
+  const bicos = $('b-bicos').value.split(',').map(s => s.trim()).filter(Boolean);
+  const pres = $('b-pres').value.split(',').map(s => s.trim()).filter(Boolean);
+  const arv = num($('b-arv').value), pos = num($('b-pos').value);
+  if (!bicos.length || !pres.length || !(arv > 0) || !(pos > 0)) { $('b-size').innerHTML = '<p class="err">Informe ao menos um bico, uma pressão, árvores e cartões maiores que zero.</p>'; return; }
+  const cells = [];
+  bicos.forEach(b => pres.forEach(p => cells.push(b + ' · ' + p)));
+  const old = fat && fat.cells ? Object.fromEntries(fat.cells.map(c => [c.name, c])) : {};
+  fat = { cells: cells.map(n => old[n] || { name: n, cob: null, solo: null }), ex: fat?.ex || false };
+  store.set('fat', fat);
+  const nA = cells.length * arv, nC = nA * pos;
+  $('b-size').innerHTML = `<div class="grid3 mt">
+    <div class="kpi" style="--k:var(--c-bico)"><div class="lab">Combinações</div><div class="val">${cells.length}</div><div class="hint">${bicos.length} bicos × ${pres.length} pressões</div></div>
+    <div class="kpi" style="--k:var(--c-cad)"><div class="lab">Árvores</div><div class="val">${nA}</div><div class="hint">${arv} por combinação</div></div>
+    <div class="kpi" style="--k:var(--c-solo)"><div class="lab">Cartões</div><div class="val">${nC}</div><div class="hint">${pos} por árvore</div></div></div>
+    <p class="note mt">Posições sugeridas para a copa: externa, interna, topo e sombrite/solo. O fatorial do e-book para o tronco usa colo, 0,5 m, 1,5 m e face oposta, com coletores de deriva a 1 e 3 m. Faça em blocos por diâmetro e filme as aplicações, como pediu o professor.</p>`;
+  renderFatTab();
+}
+function renderFatTab() {
+  if (!fat) return;
+  $('b-exnote').hidden = !fat.ex;
+  $('b-tab').innerHTML = `<table><thead><tr><th>Combinação</th><th class="n">Cobertura (%)</th><th class="n">Solo (%)</th></tr></thead><tbody>${fat.cells.map((c, i) => `<tr><td>${esc(c.name)}</td><td><input data-i="${i}" data-k="cob" inputmode="decimal" value="${c.cob ?? ''}" aria-label="Cobertura ${esc(c.name)}"></td><td><input data-i="${i}" data-k="solo" inputmode="decimal" value="${c.solo ?? ''}" aria-label="Solo ${esc(c.name)}"></td></tr>`).join('')}</tbody></table>`;
+  $('b-tab').querySelectorAll('input').forEach(inp => inp.addEventListener('change', () => {
+    const v = num(inp.value); fat.cells[+inp.dataset.i][inp.dataset.k] = Number.isFinite(v) && v >= 0 && v <= 100 ? v : null;
+    if (!Number.isFinite(v)) inp.value = '';
+    store.set('fat', fat); renderFatChart();
+  }));
+  renderFatChart();
+}
+function renderFatChart() {
+  const has = fat.cells.some(c => c.cob !== null || c.solo !== null);
+  if (!has) { $('b-chart').innerHTML = '<p class="note">Digite os resultados na tabela ou toque em “Preencher exemplo”.</p>'; return; }
+  groupBars($('b-chart'), fat.cells.map(c => c.name), [
+    { name: 'Cobertura do cartão', color: COL.copa, v: fat.cells.map(c => c.cob ?? NaN) },
+    { name: 'Chega ao solo', color: COL.solo, v: fat.cells.map(c => c.solo ?? NaN) }], { ymax: 100, aria: 'Cobertura e solo por combinação de bico e pressão' });
+}
+$('f-fat').addEventListener('submit', e => { e.preventDefault(); fatBuild(); });
+$('b-ex').addEventListener('click', () => {
+  if (!fat) fatBuild();
+  const seed = [[18, 60], [14, 66], [34, 38], [29, 44], [27, 30], [24, 35], [22, 40], [20, 45], [30, 33], [26, 36]];
+  fat.cells.forEach((c, i) => { const s = seed[i % seed.length]; c.cob = s[0]; c.solo = s[1]; });
+  fat.ex = true; store.set('fat', fat); renderFatTab();
+});
+$('b-clear').addEventListener('click', () => { if (!fat) return; fat.cells.forEach(c => { c.cob = c.solo = null; }); fat.ex = false; store.set('fat', fat); renderFatTab(); });
+
+/* ================= MÓDULO 6 · CADERNO ================= */
+const CAD_EX = [
+  ['2026-11-05', 'T1 Sítio Boa Vista', 'Proprietário', 'Pulverização', 100, 3.2, 120, null, 'leque, baixa', 'Calmo', null, 15],
+  ['2026-11-19', 'T1 Sítio Boa Vista', 'Proprietário', 'Pulverização', 110, 3.0, 120, null, 'leque, baixa', 'Brisa leve', 2, 20],
+  ['2026-11-06', 'T2 Fazenda Areal', 'Meeiro', 'Pulverização', 175, null, 200, null, 'cone cheio', 'Moderado', null, 45],
+  ['2026-11-20', 'T2 Fazenda Areal', 'Meeiro', 'Pulverização', 200, null, 200, null, 'cone cheio', 'Forte', 9, 60],
+  ['2026-11-08', 'T3 Lote Rio Una', 'Terceiro contratado', 'Pulverização', 140, 4.8, 150, null, 'cone cheio', 'Brisa leve', 5, 35],
+  ['2026-11-10', 'T4 Sítio Mutum', 'Proprietário', 'Seringa no tronco', 100, 2.8, 80, 3, '', '', null, null],
+  ['2026-11-24', 'T4 Sítio Mutum', 'Proprietário', 'Seringa no tronco', 100, 2.8, 80, 6, '', '', 3, null],
+  ['2026-11-12', 'T5 Fazenda Jequié', 'Meeiro', 'Pulverização', 125, 3.5, 160, null, 'leque, alta', 'Calmo', 4, 25]
+].map(a => ({ data: a[0], tal: a[1], quem: a[2], met: a[3], dose: a[4], ph: a[5], pl: a[6], ser: a[7], bico: a[8], vento: a[9], mor: a[10], qf: a[11], obs: '', ex: true }));
+let cad = store.get('cad', null);
+if (cad === null) { cad = CAD_EX.slice(); store.set('cad', cad); }
+function renderCad() {
+  const n = cad.length, acima = cad.filter(r => r.dose > 105).length;
+  const mean = arr => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
+  const mMee = mean(cad.filter(r => r.quem !== 'Proprietário').map(r => r.dose)), mPro = mean(cad.filter(r => r.quem === 'Proprietário').map(r => r.dose));
+  const exN = cad.filter(r => r.ex).length;
+  $('c-kpis').innerHTML = `
+    <div class="kpi" style="--k:var(--c-cad)"><div class="lab">Aplicações</div><div class="val">${n}</div><div class="hint">${exN ? exN + ' de exemplo' : 'todas suas'}</div></div>
+    <div class="kpi" style="--k:var(--c-dose)"><div class="lab">Acima da referência</div><div class="val">${n ? pct(acima / n * 100, 0) : '—'}</div><div class="hint">${acima} aplicação(ões) acima de 105%</div></div>
+    <div class="kpi" style="--k:var(--c-ph)"><div class="lab">Dose média do proprietário</div><div class="val">${mPro === null ? '—' : pct(mPro, 0)}</div><div class="hint">da referência</div></div>
+    <div class="kpi" style="--k:var(--c-ser)"><div class="lab">Dose média de meeiro/terceiro</div><div class="val">${mMee === null ? '—' : pct(mMee, 0)}</div><div class="hint">da referência</div></div>`;
+  // por talhão
+  const by = {};
+  cad.forEach(r => { (by[r.tal] ||= []).push(r); });
+  const palette = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'];
+  const pts = Object.entries(by).map(([t, rs], i) => {
+    const withMor = rs.filter(r => r.mor !== null && r.pl > 0).sort((a, b) => a.data < b.data ? 1 : -1)[0];
+    return withMor ? { name: t, x: mean(rs.map(r => r.dose)), y: withMor.mor / withMor.pl * 100, n: rs.length, color: palette[i % 8] } : null;
+  }).filter(Boolean);
+  scatter($('c-chart'), pts, { xlab: 'Dose média (% da referência)', ylab: 'Mortas por 100 plantas' });
+  const sorted = cad.map((r, i) => ({ r, i })).sort((a, b) => a.r.data < b.r.data ? 1 : -1);
+  $('c-tab').innerHTML = n ? `<table><thead><tr><th>Data</th><th>Talhão</th><th>Aplicador</th><th>Método</th><th class="n">Dose</th><th class="n">pH</th><th class="n">Plantas</th><th class="n">Seringas</th><th>Bico</th><th>Vento</th><th class="n">Mortas</th><th class="n">Queda folhas</th><th></th></tr></thead><tbody>${sorted.map(({ r, i }) => `<tr><td>${r.data ? fdate(new Date(r.data + 'T12:00:00')) : '—'}${r.ex ? ' <span class="pill warn">ex.</span>' : ''}</td><td>${esc(r.tal)}</td><td>${esc(r.quem)}</td><td>${esc(r.met)}</td><td class="n">${r.dose > 150 ? '<span class="pill bad">' + fmt(r.dose, 0) + '%</span>' : r.dose > 105 ? '<span class="pill warn">' + fmt(r.dose, 0) + '%</span>' : fmt(r.dose, 0) + '%'}</td><td class="n">${fmt(r.ph, 1)}</td><td class="n">${fmt(r.pl, 0)}</td><td class="n">${r.ser ?? '—'}</td><td>${esc(r.bico) || '—'}</td><td>${esc(r.vento) || '—'}</td><td class="n">${r.mor ?? '—'}</td><td class="n">${r.qf === null ? '—' : fmt(r.qf, 0) + '%'}</td><td><button class="btn sm" data-del="${i}">Excluir</button></td></tr>`).join('')}</tbody></table>` : '<p class="note" style="padding:12px">Nenhuma aplicação registrada.</p>';
+  $('c-tab').querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => { cad.splice(+b.dataset.del, 1); store.set('cad', cad); renderCad(); }));
+}
+$('f-cad').addEventListener('submit', e => {
+  e.preventDefault(); showErr('c-err');
+  try {
+    const r = { data: $('c-data').value, tal: $('c-tal').value.trim(), quem: $('c-quem').value, met: $('c-met').value, dose: val('c-dose'), ph: val('c-ph'), pl: val('c-pl'), ser: val('c-ser'), bico: $('c-bico').value.trim(), vento: $('c-vento').value, mor: val('c-mor'), qf: val('c-qf'), obs: $('c-obs').value.trim(), ex: false };
+    check(r.data, 'Informe a data da aplicação.');
+    check(r.tal, 'Informe o talhão.');
+    check(Number.isFinite(r.dose) && r.dose > 0 && r.dose <= 1000, 'Informe a dose como % da referência (100 = referência).');
+    check(r.ph === null || (r.ph >= 0 && r.ph <= 14), 'O pH deve ficar entre 0 e 14.');
+    check(Number.isFinite(r.pl) && r.pl > 0, 'Informe as plantas tratadas.');
+    check(r.ser === null || (Number.isInteger(r.ser) && r.ser > 0), 'Seringas por árvore deve ser um inteiro maior que zero.');
+    check(r.mor === null || (Number.isInteger(r.mor) && r.mor >= 0 && r.mor <= r.pl), 'Plantas mortas: inteiro entre zero e o número de plantas.');
+    check(r.qf === null || (r.qf >= 0 && r.qf <= 100), 'Queda de folhas: de 0 a 100%.');
+    cad.push(r); store.set('cad', cad); renderCad();
+    ['c-dose', 'c-ph', 'c-ser', 'c-mor', 'c-qf', 'c-obs'].forEach(id => $(id).value = '');
+  } catch (err) { showErr('c-err', err); }
+});
+$('c-ex').addEventListener('click', () => { cad = cad.filter(r => !r.ex).concat(CAD_EX); store.set('cad', cad); renderCad(); });
+$('c-wipe').addEventListener('click', () => {
+  const b = $('c-wipe');
+  if (b.dataset.armed) { cad = []; store.set('cad', cad); renderCad(); b.textContent = 'Apagar tudo'; delete b.dataset.armed; return; }
+  b.dataset.armed = 1; b.textContent = 'Toque de novo para confirmar';
+  setTimeout(() => { if (b.dataset.armed) { delete b.dataset.armed; b.textContent = 'Apagar tudo'; } }, 4000);
+});
+$('c-csv').addEventListener('click', () => {
+  const h = ['data', 'talhao', 'aplicador', 'metodo', 'dose_pct_referencia', 'ph_calda', 'plantas', 'seringas_arvore', 'bico_pressao', 'vento', 'plantas_mortas', 'queda_folhas_pct', 'observacoes', 'exemplo'];
+  csvDownload('ethrel-caderno-aplicacoes.csv', [h, ...cad.map(r => [r.data, r.tal, r.quem, r.met, r.dose, r.ph, r.pl, r.ser, r.bico, r.vento, r.mor, r.qf, r.obs, r.ex ? 'sim' : 'não'])]);
+});
+
+/* ================= MÓDULO 7 · ENSAIOS ================= */
+const ENS = [
+  { id: 'E1', t: 'Perda de calda ao solo com coletores e traçador', o: 'Áudio 14:48 · pedido do professor', d: 'Coletores sob e fora da copa, traçador na calda e leitura em laboratório. Alimenta o módulo 1.', c: 'baixo', p: 'Próxima colheita química', s: 'plan', col: 'var(--c-solo)' },
+  { id: 'E2', t: 'Bicos na lança × pressão: cobertura e escorrimento', o: 'Áudio 03:36 · e-book p. 335', d: 'Papel hidrossensível na copa e coletores no solo; filmar as aplicações.', c: 'baixo', p: '30 dias', s: 'plan', col: 'var(--c-bico)' },
+  { id: 'E3', t: 'Redução de dose do Ethrel', o: 'Áudio 05:36 e 12:27', d: 'Níveis com testemunha na dose de referência; medir queda de botões, folhas caídas e amarelas.', c: 'baixo', p: 'Safra atual', s: 'plan', col: 'var(--c-dose)' },
+  { id: 'E4', t: 'Ajuste do pH da calda na pulverização', o: 'Áudio 05:04 · iniciativa dos agricultores', d: 'Registrar o pH real, o tempo da calda no tanque e o resultado da colheita.', c: 'desprezível', p: 'Em curso', s: 'run', col: 'var(--c-ph)' },
+  { id: 'E5', t: 'Seis seringas em um produtor', o: 'Áudio 05:29 · e-book p. 354 (sem validação)', d: 'Se ocorrer, anotar furos, pH e data; deixar árvores testemunha e acompanhar o colo.', c: 'desprezível', p: 'Fim de semana citado no áudio', s: 'run', col: 'var(--c-ser)' },
+  { id: 'E6', t: 'Seringa em três faixas de pH, 15 árvores', o: 'E-book cap. 15A, p. 228–229', d: 'Injeção em D+30 (23/12/2026); abrir os furos e medir o halo em D+60 (22/01/2027).', c: 'baixo', p: '22/01/2027', s: 'plan', col: 'var(--c-ph)' },
+  { id: 'E7', t: 'Ramos pré-tratados com etefom (T7–T8)', o: 'E-book cap. 15A, p. 226', d: 'Com e sem inóculo; teste de bancada da hipótese H3. Pode entrar na segunda etapa.', c: 'baixo', p: 'Rodada 2', s: 'plan', col: 'var(--c-ens)' },
+  { id: 'E8', t: 'Coorte de dose e frequência × mortalidade', o: 'E-book cap. 14, p. 178 e p. 322', d: 'Retrospectiva por talhão, com blocos pareados de colheita manual. Usa o caderno (módulo 6).', c: 'baixo', p: 'Contínuo', s: 'run', col: 'var(--c-cad)' },
+  { id: 'E9', t: 'Fatorial inóculo × regulador em árvores adultas', o: 'E-book cap. 14, p. 179', d: 'Ensaio de maior valor discriminante: se a doença só avança com o estresse, a recomendação passa a ser agronômica.', c: 'médio', p: 'Após E7', s: 'plan', col: 'var(--c-ref)' },
+  { id: 'E10', t: 'Data da última aplicação como covariável', o: 'E-book p. 223 e p. 276', d: 'Por planta-mãe no ensaio de ramos e por talhão no sensoriamento, para o modelo não confundir colheita com doença.', c: 'desprezível', p: 'Imediato', s: 'plan', col: 'var(--c-geral)' }];
+const ST = { plan: 'Planejado', run: 'Em andamento', done: 'Concluído' };
+let ensSt = store.get('ens', {});
+function renderEns() {
+  const s = e => ensSt[e.id] || e.s;
+  const cnt = { plan: 0, run: 0, done: 0 }; ENS.forEach(e => cnt[s(e)]++);
+  $('e-sum').textContent = `${cnt.done} de ${ENS.length} ensaios concluídos · ${cnt.run} em andamento`;
+  $('e-prog').innerHTML = `<i style="width:${cnt.done / ENS.length * 100}%;background:var(--c-ens)"></i><i style="width:${cnt.run / ENS.length * 100}%;background:#f2a600"></i>`;
+  $('e-board').innerHTML = Object.entries(ST).map(([k, lab]) => `<div class="col"><h4><span>${lab}</span><span>${cnt[k]}</span></h4>${ENS.filter(e => s(e) === k).map(e => `<article class="exp" style="--c:${e.col}"><h5>${e.id} · ${esc(e.t)}</h5><p><strong>Origem:</strong> ${esc(e.o)}</p><p>${esc(e.d)}</p><div class="row"><span class="pill neu">custo ${e.c}</span><span class="pill info">${esc(e.p)}</span><select data-id="${e.id}" aria-label="Situação de ${e.id}">${Object.entries(ST).map(([v, l]) => `<option value="${v}"${v === k ? ' selected' : ''}>${l}</option>`).join('')}</select></div></article>`).join('') || '<p class="note" style="padding:4px">Nenhum.</p>'}</div>`).join('');
+  $('e-board').querySelectorAll('select').forEach(sel => sel.addEventListener('change', () => { ensSt[sel.dataset.id] = sel.value; store.set('ens', ensSt); renderEns(); }));
+}
+$('e-reset').addEventListener('click', () => { ensSt = {}; store.set('ens', ensSt); renderEns(); });
+const TL = [
+  ['2026-11-26', 'Imediato', 'Fixar parte dos ramos em FAA; fotografar com escala; reisolar dois ramos por tratamento'],
+  ['2026-11-30', 'D+7', 'Definições N0/N1/N2 e critério de parada por escrito; codificar placas'],
+  ['2026-12-14', 'D+21', 'Montar a rodada 2 (T1–T6); T7–T8 com etefom podem vir na etapa seguinte'],
+  ['2026-12-23', 'D+30', 'Braço em ramo aderido; injetar etefom em três faixas de pH em 15 árvores'],
+  ['2027-01-07', 'D+45', 'Leituras destrutivas; planilha por ramo'],
+  ['2027-01-22', 'D+60', 'Abrir os furos de etefom e medir o halo; isolado para sequenciamento'],
+  ['2027-02-21', 'D+90', 'Análise e relatório da rodada 2; decisão sobre os cenários A, B ou C']];
+function renderTL() {
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  $('e-time').innerHTML = TL.map(([d, k, t]) => { const dt = new Date(d + 'T12:00:00'); const past = dt < today; const et = /etefom/i.test(t); return `<li class="${past ? 'past' : ''}" style="--c:${et ? 'var(--c-dose)' : 'var(--c-ens)'}"><b>${fdate(dt)}</b> <span class="pill ${past ? 'neu' : 'info'}">${k}</span> ${esc(t)}${et ? ' <span class="pill bad">etefom</span>' : ''}</li>`; }).join('');
+}
+
+/* ================= MÓDULO 8 · BASE ================= */
+const G = { ok: ['Respaldado', 'good'], pl: ['Plausível', 'info'], hip: ['Hipótese', 'warn'], rel: ['Relato', 'neu'], sm: ['Sem medição', 'bad'], sv: ['Sem validação', 'bad'], am: ['A medir', 'warn'], did: ['Didático', 'neu'], at: ['A testar', 'warn'] };
+const BASE = [
+  ['A maior parte da pulverização escorre; sem molhamento retido, a folha absorve quase nada.', 'Áudio 15:22', 'O e-book não traz medida de escorrimento do Ethrel. A deposição no solo não separa escorrimento de gota direta.', 'am', 'Coletores com traçador sob e fora da copa (módulo 1)'],
+  ['O Ethrel pode causar até 60% de amarelecimento e queda de folhas.', 'Áudio 08:56', 'Sem medida citada. A desfolha química produz copa rala que imita o sintoma inicial da morte súbita (p. 106).', 'sm', 'Contagem de folhas antes e depois, por dose (E3)'],
+  ['A mortandade tem a ver com o uso do Ethrel.', 'Áudio 12:40', 'Hipótese H3. Zanzibar tinha colheita manual e morte súbita: o regulador não é causa necessária, no máximo modulador (p. 131 e 178).', 'hip', 'Coorte dose × mortalidade (E8) e fatorial inóculo × regulador (E9)'],
+  ['Com menos folha, chega menos alimento à raiz, que enfraquece e favorece a doença.', 'Áudio 11:35–12:14', 'Desfolha química repetida em perene soma depleção de reservas e ferimentos de abscisão, quadro de predisposição (p. 192).', 'pl', 'Raiz fina e reservas em talhões com e sem colheita química'],
+  ['Meeiros aplicam doses acima para terminar o serviço.', 'Áudio 13:01', 'Dose e frequência por talhão estão entre as dez informações que mais mudariam as conclusões (p. 322).', 'rel', 'Caderno com aplicador e dose (módulo 6)'],
+  ['pH baixo segura o etileno na molécula; pH alto a quebra.', 'Áudio 07:04', 'Coerente: estável em meio ácido, libera etileno acima de cerca de pH 4; na seringa, pH baixo aumenta o halo (p. 228).', 'ok', 'Três faixas de pH com halo aos 30 dias (E6)'],
+  ['Passar de 3 para 6 seringas por árvore.', 'Áudio 05:24', 'O e-book registra de 2 para 6: triplica as feridas e leva a 78% de chance de infecção por talhão a 0,05% por furo (p. 227 e 354).', 'sv', 'Ensaio de ramos e furos com testemunha (E5, E6)'],
+  ['O etileno do Ethrel age sem controle da planta, “como uma tesoura”.', 'Áudio 08:13–08:55', 'O etileno ativa a zona de abscisão e a dissolução da lamela média (p. 60 e 131). A tesoura é imagem didática.', 'did', '—'],
+  ['O bico de cone vazio não serve por causa do vento.', 'Áudio 03:28', 'O cone cheio a cerca de 1 m formou névoa e deriva no protocolo do tronco (p. 163); o e-book propõe fatorial de bicos (p. 335).', 'at', 'Fatorial bicos × pressão (E2, módulo 5)'],
+  ['Inspecionar logo após a colheita química confunde o diagnóstico.', 'E-book p. 106 e 276', 'O calendário de inspeção deve se afastar da janela de aplicação; sem registro por talhão, o modelo de imagem aprende o calendário e chama de doença.', 'ok', 'Data da última aplicação por talhão (E10)']];
+$('base-tab').innerHTML = `<table><thead><tr><th>Afirmação</th><th>Origem</th><th>O que o e-book diz</th><th>Grau</th><th>Dado que decide</th></tr></thead><tbody>${BASE.map(r => `<tr><td><strong>${esc(r[0])}</strong></td><td style="white-space:nowrap">${esc(r[1])}</td><td>${esc(r[2])}</td><td><span class="pill ${G[r[3]][1]}">${G[r[3]][0]}</span></td><td>${esc(r[4])}</td></tr>`).join('')}</tbody></table>`;
+
+/* ================= VISÃO GERAL ================= */
+function renderOverview() {
+  const L = store.get('last', {});
+  const exTag = e => e ? ' (exemplo)' : '';
+  const solo = L.solo || (cmp[0] ? { pct: cmp[0].solo, ex: cmp[0].ex } : null);
+  const n = cad.length, acima = cad.filter(r => r.dose > 105).length;
+  const maxDose = L.dose ? L.dose : (n ? { max: Math.max(...cad.map(r => r.dose)), who: 'caderno', ex: cad.some(r => r.ex) } : null);
+  const ser = L.ser || { P: risk(0.0005, 3000) * 100, s: 6, n: 500, ex: true };
+  $('kpis').innerHTML = `
+    <a class="kpi" href="#solo" style="--k:var(--s-solo);text-decoration:none;color:inherit"><div class="lab">Calda no solo</div><div class="val">${solo ? pct(solo.pct, 0) : '—'}</div><div class="hint">${solo ? 'último cálculo' + exTag(solo.ex) : 'calcule no módulo 1'}</div></a>
+    <a class="kpi" href="#dose" style="--k:var(--c-dose);text-decoration:none;color:inherit"><div class="lab">Maior dose praticada</div><div class="val">${maxDose ? pct(maxDose.max, 0) : '—'}</div><div class="hint">${maxDose ? 'da referência · ' + esc(maxDose.who) + exTag(maxDose.ex) : 'calcule no módulo 2'}</div></a>
+    <a class="kpi" href="#seringas" style="--k:var(--c-ser);text-decoration:none;color:inherit"><div class="lab">Risco do talhão (seringas)</div><div class="val">${pct(ser.P, 0)}</div><div class="hint">${ser.s} seringas × ${fmt(ser.n, 0)} árvores${exTag(ser.ex)}</div></a>
+    <a class="kpi" href="#caderno" style="--k:var(--c-cad);text-decoration:none;color:inherit"><div class="lab">Aplicações acima da referência</div><div class="val">${n ? pct(acima / n * 100, 0) : '—'}</div><div class="hint">${acima} de ${n} no caderno${cad.some(r => r.ex) ? ' (inclui exemplos)' : ''}</div></a>`;
+  const al = [];
+  if (solo && solo.pct >= 50) al.push(['bad', 'Metade ou mais da calda no solo.', 'Compare bicos e volume (módulo 5) antes de discutir dose.']);
+  if (maxDose && maxDose.max > 150) al.push(['bad', `Dose ${pct(maxDose.max, 0)} da referência.`, 'Converse com quem aplica e registre no caderno; o ensaio de redução de dose está no módulo 2.']);
+  if (ser.P >= 50) al.push(['warn', `Risco de talhão de ${pct(ser.P, 0)} com ${ser.s} seringas.`, 'O e-book sugere testar dose, pH e vedação antes de aumentar furos.']);
+  const st = ENS.filter(e => (ensSt[e.id] || e.s) === 'done').length;
+  al.push(['info', `${st} de ${ENS.length} ensaios concluídos.`, 'Próximo marco com etefom: injeção em três faixas de pH em 23/12/2026.']);
+  $('alerts').innerHTML = al.map(([c, a, b]) => `<div class="callout ${c}"><strong>${a}</strong> ${b}</div>`).join('');
+  $('kpi-note').textContent = (cad.some(r => r.ex) || (solo && solo.ex)) ? 'Há exemplos fictícios entre os dados. Substitua pelos seus registros para o painel refletir o campo.' : 'Números do caderno de aplicações e da última conta de cada módulo.';
+}
+
+/* ================= MÓDULO 9 · EXPORTAR E IMPORTAR ================= */
+const FIELDS = {
+  solo: [['s-vol', 'calda_pulverizada_L'], ['s-pl', 'plantas_parcela'], ['s-dml', 'dose_produto_mL'], ['s-dbase', 'dose_agua_L'], ['s-conc', 'etefom_produto_g_L'], ['s-psolo', 'solo_pct_hipotese'], ['s-pder', 'deriva_pct_hipotese'], ['s-trc', 'tracador_mg_L'], ['s-a1', 'area_sob_copa_m2'], ['s-a2', 'area_fora_copa_m2'], ['s-d1', 'deposicao_sob_copa_mg_m2'], ['s-d2', 'deposicao_fora_copa_mg_m2'], ['s-pder2', 'deriva_medida_pct']],
+  dose: [['d-conc', 'etefom_produto_g_L'], ['d-vpl', 'calda_por_planta_L'], ['d-np', 'plantas_talhao'], ['d-preco', 'preco_produto_R_L'], ['d-ref', 'referencia_mL'], ['d-refb', 'referencia_agua_L'], ['d-p1', 'proprietario_mL'], ['d-p1b', 'proprietario_agua_L'], ['d-p2', 'meeiro_mL'], ['d-p2b', 'meeiro_agua_L'], ['d-tq', 'tanque_L']],
+  ser: [['r-n', 'arvores_talhao'], ['r-s', 'seringas_arvore'], ['r-k', 'passagens_safra'], ['r-p', 'risco_por_furo_pct']]
+};
+const MODNAME = { solo: 'Perda ao solo', dose: 'Dose e calda', ser: 'Seringas no tronco' };
+const MODHASH = { solo: 'solo', dose: 'dose', ser: 'seringas' };
+let hist = store.get('hist', []);
+let restoring = false;
+const round = (v, d = 4) => Number.isFinite(v) ? +v.toFixed(d) : v;
+
+function toast(html) {
+  const t = $('toast'); t.innerHTML = html; t.classList.add('on');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 3200);
+}
+function readInputs(mod) {
+  const o = {};
+  if (mod === 'solo') o.modo = soloMode() === 'col' ? 'coletores' : 'cenario';
+  FIELDS[mod].forEach(([id, lab]) => { const v = $(id).value.trim(); if (v !== '') o[lab] = v; });
+  return o;
+}
+function addHist(mod, ex, res) {
+  if (restoring) return;
+  const inp = readInputs(mod);
+  const prev = hist.filter(h => h.mod === mod).at(-1);
+  const key = JSON.stringify(inp);
+  if (prev && JSON.stringify(prev.inp) === key) { prev.dt = new Date().toISOString(); prev.res = res; prev.ex = ex; }
+  else hist.push({ id: 'C' + Date.now().toString(36).toUpperCase() + Math.floor(Math.random() * 1296).toString(36).toUpperCase(), dt: new Date().toISOString(), mod, ex, inp, res });
+  store.set('hist', hist); renderHist();
+  toast('Cálculo salvo no histórico · <a href="#dados">exportar</a>');
+}
+function histSummary(h) {
+  const r = h.res, f = (v, s = '%') => Number.isFinite(+v) ? fmt(+v, 1) + s : '—';
+  if (h.mod === 'solo') return `Solo ${f(r.solo_pct)} · deriva ${f(r.deriva_pct)}${r.etefom_solo_g !== undefined && r.etefom_solo_g !== null && r.etefom_solo_g !== '' ? ' · etefom no solo ' + f(r.etefom_solo_g, ' g') : ''}`;
+  if (h.mod === 'dose') return ['proprietario', 'meeiro'].filter(k => r[k + '_pct_referencia'] !== undefined && r[k + '_pct_referencia'] !== null && r[k + '_pct_referencia'] !== '').map(k => `${k === 'meeiro' ? 'Meeiro' : 'Proprietário'} ${f(r[k + '_pct_referencia'])} da ref.`).join(' · ') || '—';
+  return `Risco ${f(r.risco_talhao_pct)} · ${f(r.feridas_safra, '')} feridas`;
+}
+function renderHist() {
+  const list = hist.slice().sort((a, b) => a.dt < b.dt ? 1 : -1);
+  $('h-tab').innerHTML = list.length ? `<table><thead><tr><th>Data e hora</th><th>Módulo</th><th>Resultado</th><th>Entradas</th><th></th></tr></thead><tbody>${list.map(h => `<tr><td style="white-space:nowrap">${esc(new Date(h.dt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }))}${h.ex ? ' <span class="pill warn">ex.</span>' : ''}</td><td>${esc(MODNAME[h.mod] || h.mod)}</td><td><strong>${esc(histSummary(h))}</strong></td><td class="note">${esc(Object.entries(h.inp).map(([k, v]) => k + ': ' + v).join(' · '))}</td><td style="white-space:nowrap"><button class="btn sm" data-rec="${esc(h.id)}">Recuperar</button> <button class="btn sm" data-hdel="${esc(h.id)}">Excluir</button></td></tr>`).join('')}</tbody></table>` : '<p class="note" style="padding:12px">Nenhum cálculo salvo. Calcule nos módulos Perda ao solo, Dose e calda ou Seringas.</p>';
+  $('h-tab').querySelectorAll('[data-rec]').forEach(b => b.addEventListener('click', () => recoverHist(b.dataset.rec)));
+  $('h-tab').querySelectorAll('[data-hdel]').forEach(b => b.addEventListener('click', () => { hist = hist.filter(h => h.id !== b.dataset.hdel); store.set('hist', hist); renderHist(); renderXKpis(); }));
+  renderXKpis();
+}
+function recoverHist(id) {
+  const h = hist.find(x => x.id === id); if (!h) return;
+  location.hash = MODHASH[h.mod];
+  setTimeout(() => {
+    restoring = true;
+    try {
+      if (h.mod === 'solo') {
+        const m = h.inp.modo === 'coletores' ? 'col' : 'cen';
+        document.querySelector(`input[name="solo-mode"][value="${m}"]`).checked = true; soloSwitch();
+      }
+      FIELDS[h.mod].forEach(([fid, lab]) => { const v = h.inp[lab]; $(fid).value = v === undefined || v === null ? '' : String(v).replace(/^(-?\d+)\.(\d+)$/, '$1,$2'); });
+      const exn = { solo: 's-exnote', dose: 'd-exnote' }[h.mod]; if (exn) $(exn).hidden = !h.ex;
+      if (h.mod === 'solo') $('f-solo').requestSubmit();
+      else if (h.mod === 'dose') $('f-dose').requestSubmit();
+      else renderSer();
+    } finally { restoring = false; }
+    toast('Cálculo recuperado');
+  }, 60);
+}
+$('h-wipe').addEventListener('click', () => {
+  const b = $('h-wipe');
+  if (b.dataset.armed) { hist = []; store.set('hist', hist); renderHist(); b.textContent = 'Limpar histórico'; delete b.dataset.armed; return; }
+  b.dataset.armed = 1; b.textContent = 'Toque de novo para confirmar';
+  setTimeout(() => { if (b.dataset.armed) { delete b.dataset.armed; b.textContent = 'Limpar histórico'; } }, 4000);
+});
+
+/* ---------- montagem das tabelas ---------- */
+const CAD_COLS = ['data', 'talhao', 'aplicador', 'metodo', 'dose_pct_referencia', 'ph_calda', 'plantas', 'seringas_arvore', 'bico_pressao', 'vento', 'plantas_mortas', 'queda_folhas_pct', 'observacoes', 'exemplo'];
+const cadToRow = r => [r.data, r.tal, r.quem, r.met, r.dose, r.ph, r.pl, r.ser, r.bico, r.vento, r.mor, r.qf, r.obs, r.ex ? 'sim' : 'não'];
+function buildTables(withEx) {
+  const keep = o => withEx || !o.ex;
+  const H = hist.filter(keep);
+  const histLong = [];
+  H.forEach(h => {
+    const base = [h.id, h.dt, h.mod, h.ex ? 'sim' : 'não'];
+    Object.entries(h.inp).forEach(([k, v]) => histLong.push([...base, 'entrada', k, v]));
+    Object.entries(h.res).forEach(([k, v]) => histLong.push([...base, 'resultado', k, v]));
+  });
+  return {
+    Historico: [['id', 'data_hora', 'modulo', 'exemplo', 'tipo', 'campo', 'valor'], ...histLong],
+    Cenarios: [['nome', 'solo_pct', 'deriva_pct', 'exemplo'], ...cmp.filter(keep).map(c => [c.name, round(c.solo), round(c.der), c.ex ? 'sim' : 'não'])],
+    Caderno: [CAD_COLS, ...cad.filter(keep).map(cadToRow)],
+    Bicos: [['combinacao', 'cobertura_pct', 'solo_pct', 'exemplo'], ...((fat && (withEx || !fat.ex)) ? fat.cells.map(c => [c.name, c.cob, c.solo, fat.ex ? 'sim' : 'não']) : [])],
+    Ensaios: [['id', 'titulo', 'situacao'], ...ENS.map(e => [e.id, e.t, ST[ensSt[e.id] || e.s]])]
+  };
+}
+function renderXKpis() {
+  if (!$('x-kpis')) return;
+  const withEx = $('x-ex').checked, k = o => withEx || !o.ex;
+  const items = [['Cálculos no histórico', hist.filter(k).length, 'var(--c-dados)'], ['Cenários de comparação', cmp.filter(k).length, 'var(--c-solo)'], ['Aplicações no caderno', cad.filter(k).length, 'var(--c-cad)'], ['Combinações de bicos', fat && (withEx || !fat.ex) ? fat.cells.length : 0, 'var(--c-bico)']];
+  $('x-kpis').innerHTML = items.map(([l, v, c]) => `<div class="kpi" style="--k:${c}"><div class="lab">${l}</div><div class="val">${v}</div></div>`).join('');
+}
+$('x-ex').addEventListener('change', renderXKpis);
+const stamp = () => new Date().toISOString().slice(0, 16).replace('T', '_').replace(':', 'h');
+
+/* ---------- CSV (formato longo) ---------- */
+$('x-csv').addEventListener('click', () => {
+  const T = buildTables($('x-ex').checked), rows = [['tabela', 'registro', 'campo', 'valor']];
+  rows.push(['Info', '1', 'app', 'Ethrel no Cravo 2.1'], ['Info', '1', 'exportado_em', new Date().toISOString()]);
+  T.Historico.slice(1).forEach(([id, dt, mod, ex, tipo, campo, v], i, arr) => {
+    if (i === 0 || arr[i - 1][0] !== id) rows.push(['Historico', id, 'data_hora', dt], ['Historico', id, 'modulo', mod], ['Historico', id, 'exemplo', ex]);
+    rows.push(['Historico', id, tipo + '.' + campo, v]);
+  });
+  ['Cenarios', 'Caderno', 'Bicos', 'Ensaios'].forEach(t => {
+    const [h, ...rs] = T[t];
+    rs.forEach((r, i) => h.forEach((c, j) => { if (r[j] !== null && r[j] !== undefined && r[j] !== '') rows.push([t, String(i + 1), c, r[j]]); }));
+  });
+  csvDownload(`ethrel-no-cravo_dados_${stamp()}.csv`, rows);
+  toast('CSV exportado');
+});
+
+/* ---------- XLSX: escrita (zip sem compressão) ---------- */
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function zipStore(files) {
+  const enc = new TextEncoder(), parts = [], central = []; let off = 0;
+  files.forEach(f => {
+    const name = enc.encode(f.name), data = typeof f.data === 'string' ? enc.encode(f.data) : f.data, crc = crc32(data);
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+    lh.setUint16(10, 0, true); lh.setUint16(12, 0x21, true); lh.setUint32(14, crc, true); lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true);
+    lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+    parts.push(new Uint8Array(lh.buffer), name, data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
+    ch.setUint16(12, 0, true); ch.setUint16(14, 0x21, true); ch.setUint32(16, crc, true); ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true);
+    ch.setUint16(28, name.length, true); ch.setUint32(42, off, true);
+    central.push(new Uint8Array(ch.buffer), name);
+    off += 30 + name.length + data.length;
+  });
+  const cdSize = central.reduce((a, b) => a + b.length, 0), end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, cdSize, true); end.setUint32(16, off, true);
+  return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+const xesc = s => String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const colName = i => { let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+function sheetXml(rows, widths) {
+  const body = rows.map((r, ri) => `<row r="${ri + 1}">${r.map((v, ci) => {
+    if (v === null || v === undefined || v === '') return '';
+    const ref = colName(ci) + (ri + 1), st = ri === 0 ? ' s="1"' : '';
+    if (typeof v === 'number' && Number.isFinite(v)) return `<c r="${ref}"${st}><v>${v}</v></c>`;
+    if (ri > 0 && typeof v === 'string' && /^-?\d+([.,]\d+)?$/.test(v.trim()) && !/^0\d/.test(v.trim())) return `<c r="${ref}"${st}><v>${Number(v.trim().replace(',', '.'))}</v></c>`;
+    return `<c r="${ref}" t="inlineStr"${st}><is><t xml:space="preserve">${xesc(v)}</t></is></c>`;
+  }).join('')}</row>`).join('');
+  const cols = widths ? `<cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols>` : '';
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>${cols}<sheetData>${body}</sheetData></worksheet>`;
+}
+$('x-xlsx').addEventListener('click', () => {
+  const T = buildTables($('x-ex').checked);
+  const readme = [['Ethrel no Cravo · exportação de dados'], ['Exportado em', new Date().toLocaleString('pt-BR')], ['Versão do app', '2.1'], [''],
+    ['Como usar'], ['Cada aba é uma tabela. Você pode editar valores e acrescentar linhas (por exemplo, no Caderno) e depois importar o arquivo no módulo Exportar e importar.'],
+    ['Não renomeie as abas nem os títulos das colunas da linha 1.'], ['Na aba Histórico, cada linha é um campo de um cálculo; o id agrupa as linhas do mesmo cálculo.'],
+    ['Na aba Ensaios, a situação aceita: Planejado, Em andamento ou Concluído.'], ['Exemplos fictícios aparecem com exemplo = sim.']];
+  const sheets = [['Leia-me', readme, [28, 110]], ['Historico', T.Historico, [14, 24, 8, 9, 11, 30, 18]], ['Cenarios', T.Cenarios, [42, 11, 11, 9]], ['Caderno', T.Caderno, [12, 22, 18, 18, 12, 9, 9, 10, 16, 12, 10, 12, 30, 9]], ['Bicos', T.Bicos, [32, 14, 10, 9]], ['Ensaios', T.Ensaios, [6, 56, 16]]];
+  const ns = 'http://schemas.openxmlformats.org/';
+  const files = [
+    { name: '[Content_Types].xml', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="${ns}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((s, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>` },
+    { name: '_rels/.rels', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${ns}package/2006/relationships"><Relationship Id="rId1" Type="${ns}officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
+    { name: 'xl/workbook.xml', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="${ns}spreadsheetml/2006/main" xmlns:r="${ns}officeDocument/2006/relationships"><sheets>${sheets.map((s, i) => `<sheet name="${s[0]}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>` },
+    { name: 'xl/_rels/workbook.xml.rels', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${ns}package/2006/relationships">${sheets.map((s, i) => `<Relationship Id="rId${i + 1}" Type="${ns}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="${ns}officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` },
+    { name: 'xl/styles.xml', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="${ns}spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF13695F"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>` },
+    ...sheets.map((s, i) => ({ name: `xl/worksheets/sheet${i + 1}.xml`, data: sheetXml(s[1], s[2]) }))];
+  const url = URL.createObjectURL(zipStore(files)), a = document.createElement('a');
+  a.href = url; a.download = `ethrel-no-cravo_dados_${stamp()}.xlsx`; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+  toast('Excel exportado');
+});
+
+/* ---------- leitura de XLSX ---------- */
+async function unzip(buf) {
+  const u8 = new Uint8Array(buf), dv = new DataView(buf), out = {};
+  let e = u8.length - 22; while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+  check(e >= 0, 'O arquivo não parece ser um Excel (.xlsx) válido.');
+  const n = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true);
+  const dec = new TextDecoder();
+  for (let i = 0; i < n; i++) {
+    check(dv.getUint32(p, true) === 0x02014b50, 'Estrutura do .xlsx danificada.');
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
+    const name = dec.decode(u8.subarray(p + 46, p + 46 + nl));
+    const start = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true), raw = u8.subarray(start, start + csize);
+    if (/\.xml$|\.rels$/.test(name)) {
+      if (method === 0) out[name] = dec.decode(raw);
+      else if (method === 8) {
+        check(typeof DecompressionStream !== 'undefined', 'Este navegador não lê .xlsx compactado. Exporte em CSV no Excel e importe o CSV.');
+        const s = new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+        out[name] = await new Response(s).text();
+      }
+    }
+    p += 46 + nl + xl + cl;
+  }
+  return out;
+}
+async function readXlsx(buf) {
+  const z = await unzip(buf), P = new DOMParser(), X = s => P.parseFromString(s, 'application/xml');
+  const tag = (d, t) => Array.from(d.getElementsByTagNameNS('*', t));
+  check(z['xl/workbook.xml'], 'Pasta de trabalho não encontrada no arquivo.');
+  const sst = z['xl/sharedStrings.xml'] ? tag(X(z['xl/sharedStrings.xml']), 'si').map(si => tag(si, 't').map(t => t.textContent).join('')) : [];
+  const rels = {}; tag(X(z['xl/_rels/workbook.xml.rels'] || '<r/>'), 'Relationship').forEach(r => rels[r.getAttribute('Id')] = r.getAttribute('Target'));
+  const out = {};
+  tag(X(z['xl/workbook.xml']), 'sheet').forEach(sh => {
+    const rid = sh.getAttribute('r:id') || sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+    let tgt = rels[rid] || ''; tgt = tgt.startsWith('/') ? tgt.slice(1) : 'xl/' + tgt.replace(/^\.\//, '');
+    if (!z[tgt]) return;
+    const rows = [];
+    tag(X(z[tgt]), 'row').forEach(r => {
+      const ri = (+r.getAttribute('r') || rows.length + 1) - 1, arr = [];
+      tag(r, 'c').forEach(c => {
+        const ref = c.getAttribute('r') || '', letters = ref.replace(/\d+/g, '');
+        let ci = 0; for (const ch of letters) ci = ci * 26 + ch.charCodeAt(0) - 64; ci = letters ? ci - 1 : arr.length;
+        const t = c.getAttribute('t'), vEl = tag(c, 'v')[0], v = vEl ? vEl.textContent : null;
+        let val;
+        if (t === 's') val = sst[+v]; else if (t === 'inlineStr') val = tag(c, 't').map(x => x.textContent).join('');
+        else if (t === 'b') val = v === '1' ? 'sim' : 'não'; else if (t === 'str' || t === 'e') val = v; else val = v === null ? null : Number(v);
+        arr[ci] = val;
+      });
+      rows[ri] = arr;
+    });
+    out[norm(sh.getAttribute('name'))] = rows.filter(Boolean);
+  });
+  return out;
+}
+const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim().replace(/[\s-]+/g, '_');
+
+/* ---------- leitura de CSV ---------- */
+function parseCsv(text) {
+  text = text.replace(/^﻿/, '');
+  const first = text.split(/\r?\n/)[0] || '', sep = (first.match(/;/g) || []).length >= (first.match(/,/g) || []).length ? ';' : (first.includes('\t') ? '\t' : ',');
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === sep) { row.push(cell); cell = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += ch;
+  }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter(r => r.some(c => String(c).trim() !== ''));
+}
+const objs = rows => { if (!rows || rows.length < 1) return []; const h = rows[0].map(norm); return rows.slice(1).map(r => Object.fromEntries(h.map((k, i) => [k, r[i] ?? null]))).filter(o => Object.values(o).some(v => v !== null && v !== '')); };
+function csvToTables(rows) {
+  const h = rows[0].map(norm);
+  if (h[0] === 'tabela') {
+    const groups = {};
+    rows.slice(1).forEach(([t, reg, campo, valor]) => { t = norm(t); ((groups[t] ||= {})[reg] ||= {})[norm(campo).replace(/^(entrada|resultado)_/, '$1.')] = valor; });
+    const wide = t => Object.values(groups[t] || {});
+    const H = Object.entries(groups.historico || {}).map(([id, o]) => {
+      const inp = {}, res = {};
+      Object.entries(o).forEach(([k, v]) => { if (k.startsWith('entrada.')) inp[k.slice(8)] = v; else if (k.startsWith('resultado.')) res[k.slice(10)] = v; });
+      return { id, dt: o.data_hora, mod: o.modulo, ex: o.exemplo, inp, res };
+    });
+    return { historico: H, cenarios: wide('cenarios'), caderno: wide('caderno'), bicos: wide('bicos'), ensaios: wide('ensaios'), found: Object.keys(groups) };
+  }
+  if (h.includes('talhao') && h.includes('data')) return { caderno: objs(rows), found: ['caderno'] };
+  throw new Error('Formato de CSV não reconhecido. Use o CSV exportado por este painel ou o CSV do caderno.');
+}
+function xlsxToTables(S) {
+  const H = {};
+  objs(S.historico).forEach(o => {
+    const id = String(o.id ?? '').trim(); if (!id) return;
+    const h = (H[id] ||= { id, dt: o.data_hora, mod: o.modulo, ex: o.exemplo, inp: {}, res: {} });
+    const campo = norm(o.campo); if (!campo) return;
+    (norm(o.tipo) === 'entrada' ? h.inp : h.res)[campo] = o.valor;
+  });
+  const found = Object.keys(S).filter(k => ['historico', 'cenarios', 'caderno', 'bicos', 'ensaios'].includes(k));
+  check(found.length, 'Nenhuma aba reconhecida (Histórico, Cenários, Caderno, Bicos ou Ensaios).');
+  return { historico: Object.values(H), cenarios: objs(S.cenarios), caderno: objs(S.caderno), bicos: objs(S.bicos), ensaios: objs(S.ensaios), found };
+}
+
+/* ---------- aplicar importação ---------- */
+const tn = v => v === null || v === undefined || v === '' ? null : (typeof v === 'number' ? v : num(v));
+const yes = v => /^(sim|s|true|1|yes|verdadeiro)$/i.test(String(v ?? '').trim());
+const isoDate = v => {
+  if (typeof v === 'number' && v > 20000 && v < 80000) return new Date(Date.UTC(1899, 11, 30) + v * 864e5).toISOString().slice(0, 10);
+  const s = String(v ?? '').trim(); let m;
+  if ((m = s.match(/^(\d{4})-(\d{2})-(\d{2})/))) return `${m[1]}-${m[2]}-${m[3]}`;
+  if ((m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/))) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+  return null;
+};
+const pick = (o, ...ks) => { for (const k of ks) if (o[k] !== undefined && o[k] !== null && o[k] !== '') return o[k]; return null; };
+function applyImport(T, mode) {
+  const rep = { hist: 0, cmp: 0, cad: 0, bicos: 0, ens: 0, skip: 0 };
+  const rev = {}; Object.entries(FIELDS).forEach(([m, fs]) => { rev[m] = new Map([['modo', 'modo'], ...fs.map(f => [norm(f[1]), f[1]])]); });
+  const modOf = v => { const s = norm(v); return s === 'solo' || s.startsWith('perda') ? 'solo' : s === 'dose' || s.startsWith('dose') ? 'dose' : s === 'ser' || s.startsWith('seringa') ? 'ser' : null; };
+  const H = (T.historico || []).map(h => {
+    const mod = modOf(h.mod); if (!mod) { rep.skip++; return null; }
+    const inp = {}; Object.entries(h.inp || {}).forEach(([k, v]) => { const lab = rev[mod].get(norm(k)); if (lab && v !== null && v !== '') inp[lab] = typeof v === 'number' ? String(v).replace('.', ',') : String(v); });
+    const res = {}; Object.entries(h.res || {}).forEach(([k, v]) => { const n = tn(v); res[norm(k).replace(/_l$/, '_L').replace(/_r$/, '_R')] = Number.isFinite(n) ? n : (v ?? null); });
+    let dt = h.dt; if (typeof dt === 'number') dt = new Date(Date.UTC(1899, 11, 30) + dt * 864e5).toISOString(); if (!dt || isNaN(new Date(dt))) dt = new Date().toISOString();
+    return { id: String(h.id).slice(0, 40), dt: new Date(dt).toISOString(), mod, ex: yes(h.ex), inp, res };
+  }).filter(Boolean);
+  const C = (T.cenarios || []).map(o => { const s = tn(o.solo_pct), d = tn(o.deriva_pct) ?? 0; if (!(s >= 0 && s <= 100 && d >= 0 && s + d <= 100.001)) { rep.skip++; return null; } return { name: String(o.nome ?? 'Cenário').slice(0, 80), solo: s, der: d, ex: yes(o.exemplo) }; }).filter(Boolean);
+  const K = (T.caderno || []).map(o => {
+    const r = { data: isoDate(o.data), tal: String(pick(o, 'talhao') ?? '').trim().slice(0, 80), quem: String(pick(o, 'aplicador') ?? 'Proprietário'), met: String(pick(o, 'metodo') ?? 'Pulverização'),
+      dose: tn(pick(o, 'dose_pct_referencia', 'dose')), ph: tn(pick(o, 'ph_calda', 'ph')), pl: tn(o.plantas), ser: tn(pick(o, 'seringas_arvore', 'seringas')), bico: String(pick(o, 'bico_pressao', 'bico') ?? '').slice(0, 60),
+      vento: String(o.vento ?? ''), mor: tn(pick(o, 'plantas_mortas', 'mortas')), qf: tn(pick(o, 'queda_folhas_pct')), obs: String(pick(o, 'observacoes') ?? '').slice(0, 300), ex: yes(o.exemplo) };
+    const ok = r.data && r.tal && r.dose > 0 && r.dose <= 1000 && r.pl > 0 && (r.ph === null || (r.ph >= 0 && r.ph <= 14)) && (r.mor === null || (r.mor >= 0 && r.mor <= r.pl)) && (r.qf === null || (r.qf >= 0 && r.qf <= 100)) && (r.ser === null || r.ser > 0);
+    if (!ok) { rep.skip++; return null; } return r;
+  }).filter(Boolean);
+  const B = (T.bicos || []).map(o => { const n = String(o.combinacao ?? '').trim(); if (!n) { rep.skip++; return null; } const cl = v => { const x = tn(v); return Number.isFinite(x) && x >= 0 && x <= 100 ? x : null; }; return { name: n.slice(0, 80), cob: cl(o.cobertura_pct), solo: cl(o.solo_pct), ex: yes(o.exemplo) }; }).filter(Boolean);
+  const stOf = v => { const s = norm(v); return s.startsWith('concl') || s === 'done' ? 'done' : s.startsWith('em_and') || s === 'run' ? 'run' : s.startsWith('plan') || s === 'plan' ? 'plan' : null; };
+  const E = {}; (T.ensaios || []).forEach(o => { const id = String(o.id ?? '').trim().toUpperCase(), s = stOf(o.situacao); if (ENS.some(e => e.id === id) && s) E[id] = s; else rep.skip++; });
+
+  const has = k => (T.found || []).includes(k);
+  if (mode === 'replace') {
+    if (has('historico')) hist = [];
+    if (has('cenarios')) cmp = [];
+    if (has('caderno')) cad = [];
+    if (has('ensaios')) ensSt = {};
+  }
+  const ids = new Set(hist.map(h => h.id)); H.forEach(h => { if (ids.has(h.id)) { const i = hist.findIndex(x => x.id === h.id); hist[i] = h; } else hist.push(h); rep.hist++; });
+  const ck = c => c.name + '|' + c.solo + '|' + c.der; const cks = new Set(cmp.map(ck)); C.forEach(c => { if (!cks.has(ck(c))) { cmp.push(c); cks.add(ck(c)); } rep.cmp++; });
+  const kk = r => JSON.stringify([r.data, r.tal, r.quem, r.met, r.dose, r.pl, r.ser]); const kks = new Set(cad.map(kk)); K.forEach(r => { if (!kks.has(kk(r))) { cad.push(r); kks.add(kk(r)); } rep.cad++; });
+  if (B.length) {
+    fat = { cells: B.map(({ name, cob, solo }) => ({ name, cob, solo })), ex: B.every(b => b.ex) };
+    $('b-bicos').value = [...new Set(B.map(c => c.name.split(' · ')[0]))].join(', ');
+    $('b-pres').value = [...new Set(B.map(c => c.name.split(' · ')[1] || '—'))].join(', ');
+    store.set('fat', fat); rep.bicos = B.length;
+  }
+  Object.assign(ensSt, E); rep.ens = Object.keys(E).length;
+  store.set('hist', hist); store.set('cmp', cmp); store.set('cad', cad); store.set('ens', ensSt);
+  // atualiza os últimos resultados do painel a partir do histórico
+  const lastOf = m => hist.filter(h => h.mod === m).sort((a, b) => a.dt < b.dt ? -1 : 1).at(-1);
+  const ls = lastOf('solo'), ld = lastOf('dose'), lr = lastOf('ser');
+  if (ls && Number.isFinite(+ls.res.solo_pct)) saveLast('solo', { pct: +ls.res.solo_pct, g: tn(ls.res.etefom_solo_g), ex: ls.ex });
+  if (ld) { const a = tn(ld.res.proprietario_pct_referencia), b = tn(ld.res.meeiro_pct_referencia); const mx = Math.max(a ?? -1, b ?? -1); if (mx > 0) saveLast('dose', { max: mx, who: mx === b ? 'Meeiro/terceiro' : 'Proprietário', ex: ld.ex }); }
+  if (lr && Number.isFinite(+lr.res.risco_talhao_pct)) saveLast('ser', { P: +lr.res.risco_talhao_pct, s: tn(lr.inp.seringas_arvore) ?? '—', n: tn(lr.inp.arvores_talhao) ?? 0, ex: lr.ex });
+  renderCmp(); renderCad(); renderEns(); renderHist(); if (B.length) fatBuild();
+  return rep;
+}
+let pendingFile = null;
+$('i-file').addEventListener('change', () => { pendingFile = $('i-file').files[0] || null; $('i-go').disabled = !pendingFile; $('i-msg').innerHTML = ''; });
+$('i-go').addEventListener('click', async () => {
+  if (!pendingFile) return;
+  const msg = $('i-msg'); msg.innerHTML = '<p class="note">Lendo o arquivo…</p>';
+  try {
+    check(pendingFile.size < 15e6, 'Arquivo grande demais (limite de 15 MB).');
+    const isX = /\.xlsx$/i.test(pendingFile.name);
+    const T = isX ? xlsxToTables(await readXlsx(await pendingFile.arrayBuffer())) : csvToTables(parseCsv(await pendingFile.text()));
+    const r = applyImport(T, $('i-mode').value);
+    msg.innerHTML = `<div class="callout good"><strong>Importação concluída${$('i-mode').value === 'replace' ? ' (dados substituídos)' : ''}.</strong> ${r.hist} cálculo(s), ${r.cmp} cenário(s), ${r.cad} aplicação(ões), ${r.bicos} combinação(ões) de bicos e ${r.ens} situação(ões) de ensaio.${r.skip ? ` ${r.skip} linha(s) ignorada(s) por valores inválidos.` : ''}</div>`;
+    toast('Dados importados');
+  } catch (err) { msg.innerHTML = `<div class="callout bad"><strong>Não foi possível importar.</strong> ${esc(err.message || err)}</div>`; }
+});
+
+/* ================= início ================= */
+$('ph-d').value = '2026-12-23';
+$('c-data').value = new Date().toISOString().slice(0, 10);
+renderPh(); renderPhPlan(); renderSer(); renderR3(); renderCmp(); renderCad(); renderEns(); renderTL(); renderHist();
+if (fat) { $('b-bicos').value = [...new Set(fat.cells.map(c => c.name.split(' · ')[0]))].join(', '); $('b-pres').value = [...new Set(fat.cells.map(c => c.name.split(' · ')[1]))].join(', '); }
+fatBuild();
+if (!store.get('fatSeeded', false)) { $('b-ex').click(); store.set('fatSeeded', true); }
+route();
+
+</script>
+</body>
+</html>
